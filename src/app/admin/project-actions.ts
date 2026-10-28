@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { PROJECT_STATUS, ROW_LISTS, STACK_KEYS, type RowListKey } from "@/content/stack";
 import { requireStaff } from "@/lib/admin";
+import { ACCOUNT_RE, GithubError, listRepos, parseRepoUrl, syncGithub, type GithubData, type GithubRepoItem } from "@/lib/github";
 import type { FormState } from "./actions";
 
 const NOT_ADMIN: FormState = { ok: false, message: "Solo un administrador puede ver y cambiar las fichas de proyecto." };
@@ -37,6 +38,18 @@ function rowsSchema(key: RowListKey) {
     });
 }
 
+/** Repositorios del proyecto: cada uno una dirección de github.com con su etiqueta (Web, Android, iOS…). Sin repetidos. */
+const reposSchema = z
+  .array(z.object({ url: z.string().trim().max(300), label: z.string().trim().max(40) }))
+  .max(12, "Máximo 12 repositorios por proyecto.")
+  .transform((rows) => rows.filter((r) => r.url !== ""))
+  .superRefine((rows, ctx) => {
+    if (rows.some((r) => !parseRepoUrl(r.url))) {
+      ctx.addIssue({ code: "custom", message: "Cada repositorio debe ser una dirección de github.com, por ejemplo https://github.com/cuenta/repo." });
+    }
+    if (new Set(rows.map((r) => r.url.toLowerCase())).size !== rows.length) ctx.addIssue({ code: "custom", message: "Un repositorio está repetido." });
+  });
+
 const slugify = (text: string) =>
   text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 
@@ -47,7 +60,7 @@ function parseProject(formData: FormData) {
     status: formData.get("status"),
     summary: formData.get("summary"),
     github_account: formData.get("github_account"),
-    repo_url: formData.get("repo_url"),
+    repos: json(formData.get("repos")),
     production_url: formData.get("production_url"),
     notes: formData.get("notes"),
   };
@@ -60,8 +73,8 @@ function parseProject(formData: FormData) {
       product_id: z.string().trim().transform(emptyToNull).refine((v) => v === null || z.uuid().safeParse(v).success, "Producto no válido."),
       status: z.enum(PROJECT_STATUS.map((s) => s.value) as [string, ...string[]]),
       summary: optionalText(600),
-      github_account: optionalText(80),
-      repo_url: optionalUrl(300, "El repositorio debe empezar por https://."),
+      github_account: z.string().trim().transform(emptyToNull).refine((v) => v === null || ACCOUNT_RE.test(v), "La cuenta de GitHub solo lleva letras, números y guiones."),
+      repos: reposSchema,
       production_url: optionalUrl(300, "La dirección de producción debe empezar por https://."),
       notes: optionalText(4000),
       ...Object.fromEntries(STACK_KEYS.map((k) => [k, tags])),
@@ -113,4 +126,52 @@ export async function deleteProject(_: FormState, formData: FormData): Promise<F
   if (error || !data?.length) return { ok: false, message: "No se pudo eliminar el proyecto." };
   revalidatePath("/admin/proyectos");
   return { ok: true, message: "Proyecto eliminado." };
+}
+
+// ---------------------------------------------------------------- GitHub
+export type GithubReposResult = { ok: true; repos: GithubRepoItem[] } | { ok: false; message: string };
+export type GithubSyncResult = { ok: true; data: GithubData; syncedAt: string } | { ok: false; message: string };
+
+/** Repositorios de una cuenta de GitHub, para elegir los del proyecto. */
+export async function listGithubRepos(account: string): Promise<GithubReposResult> {
+  const { role } = await requireStaff();
+  if (role !== "admin") return { ok: false, message: NOT_ADMIN.message };
+  const login = String(account).trim();
+  if (!ACCOUNT_RE.test(login)) return { ok: false, message: "Escribe una cuenta de GitHub válida (solo letras, números y guiones)." };
+  try { return { ok: true, repos: await listRepos(login) }; }
+  catch (e) { return { ok: false, message: e instanceof GithubError ? e.message : "No se pudo consultar GitHub." }; }
+}
+
+/** Trae de GitHub los datos de la cuenta y de sus repositorios y los guarda en la ficha (junto con la cuenta y los repositorios elegidos). */
+export async function syncProjectGithub(id: string, account: string, repos: { url: string; label: string }[]): Promise<GithubSyncResult> {
+  const { supabase, role } = await requireStaff();
+  if (role !== "admin") return { ok: false, message: NOT_ADMIN.message };
+  if (!z.uuid().safeParse(id).success) return { ok: false, message: "Proyecto no válido." };
+  const login = String(account).trim();
+  if (!ACCOUNT_RE.test(login)) return { ok: false, message: "Escribe una cuenta de GitHub válida." };
+  const parsed = reposSchema.safeParse(repos);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+
+  const names: string[] = [];
+  for (const r of parsed.data) {
+    const p = parseRepoUrl(r.url)!;
+    if (p.owner.toLowerCase() !== login.toLowerCase()) return { ok: false, message: `El repositorio «${p.repo}» no pertenece a la cuenta ${login}.` };
+    names.push(p.repo);
+  }
+
+  try {
+    const data = await syncGithub(login, names);
+    const syncedAt = new Date().toISOString();
+    // Las direcciones se guardan como las devuelve GitHub (mayúsculas y minúsculas correctas).
+    const saved = parsed.data.map((r, i) => ({ url: data.repos[i].url, label: r.label }));
+    const { error } = await supabase
+      .from("projects")
+      .update({ github_account: data.account.login, repos: saved, github_data: data, github_synced_at: syncedAt })
+      .eq("id", id);
+    if (error) return { ok: false, message: "Se consultó GitHub pero no se pudo guardar en la ficha." };
+    revalidatePath("/admin/proyectos");
+    return { ok: true, data, syncedAt };
+  } catch (e) {
+    return { ok: false, message: e instanceof GithubError ? e.message : "No se pudo consultar GitHub." };
+  }
 }

@@ -186,3 +186,26 @@
 .chipAdd input { flex: 1 1 180px; min-width: 0; font: inherit; font-size: 1rem; color: var(--paper); background: var(--deep); border: 1.5px solid rgba(243, 239, 228, 0.22); border-radius: 8px; padding: 11px 12px; min-height: 44px; }
 .chipAdd input:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
 .rowsField { display: grid; gap: 12px; }
+
+/* Conexión con GitHub en la ficha de proyecto. */
+.ghBox { display: grid; gap: 14px; }
+.ghAccount { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.ghAccount label { flex: 1 1 220px; display: grid; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--paper-dim); }
+.ghAccount input, .ghList > input, .ghRepo input[type="text"], .ghRepo input:not([type]) { font: inherit; font-size: 1rem; color: var(--paper); background: var(--deep); border: 1.5px solid rgba(243, 239, 228, 0.22); border-radius: 8px; padding: 11px 12px; min-height: 44px; width: 100%; min-width: 0; }
+.ghList { display: grid; gap: 8px; padding: 10px; border: 1px solid rgba(243, 239, 228, 0.16); border-radius: 12px; }
+.ghList ul { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; display: grid; gap: 2px; }
+.ghPick { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 8px; border-radius: 8px; cursor: pointer; }
+.ghPick:hover { background: rgba(243, 239, 228, 0.06); }
+.ghPick input { width: 22px; height: 22px; flex: none; accent-color: var(--sun); margin-top: 2px; }
+.ghPick span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ghPick small { color: var(--paper-dim); font-size: 0.8rem; }
+.ghTitle { margin: 4px 0 0; font-size: 1rem; }
+.ghRepo { display: grid; gap: 10px; padding: 12px; border: 1px solid rgba(243, 239, 228, 0.16); border-radius: 12px; }
+.ghRepo label { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--paper-dim); }
+.ghRepoHead { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ghRepoHead a { overflow-wrap: anywhere; font-weight: 700; }
+.ghCard { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: rgba(243, 239, 228, 0.05); }
+.ghCard header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ghCard p { margin: 0; overflow-wrap: anywhere; }
+.ghMeta { font-size: 0.82rem; color: var(--paper-dim); }
+.ghActions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }

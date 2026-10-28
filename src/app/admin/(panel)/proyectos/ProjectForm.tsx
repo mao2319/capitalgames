@@ -6,6 +6,8 @@ import { ConfirmDelete } from "../../ConfirmDelete";
 import { createProject, deleteProject, updateProject } from "../../project-actions";
 import { useAdminForm } from "../../useAdminForm";
 import { Collapsible } from "../../Collapsible";
+import type { GithubData } from "@/lib/github";
+import { GithubSection, type RepoRef } from "./GithubSection";
 import { RowsEditor } from "./RowsEditor";
 import { TechPicker } from "./TechPicker";
 import styles from "../../admin.module.css";
@@ -23,7 +25,9 @@ export type ProjectRow = {
   email_services: string[];
   deploy_platforms: string[];
   github_account: string | null;
-  repo_url: string | null;
+  repos: RepoRef[];
+  github_data: GithubData | null;
+  github_synced_at: string | null;
   production_url: string | null;
   domains: RowItem[];
   db_users: RowItem[];
@@ -82,17 +86,11 @@ export function ProjectForm({ project, products }: { project?: ProjectRow; produ
           ))}
         </Collapsible>
 
-        <Collapsible title="Código" summary="Cuenta de GitHub y repositorio" nested>
-          <div className={styles.grid}>
-            <label>
-              Usuario o cuenta de GitHub
-              <input name="github_account" defaultValue={p?.github_account ?? ""} maxLength={80} placeholder="mao2319" />
-            </label>
-            <label>
-              Repositorio
-              <input name="repo_url" type="url" defaultValue={p?.repo_url ?? ""} maxLength={300} placeholder="https://github.com/…" />
-            </label>
-          </div>
+        <Collapsible title="Código" summary={`${(p?.repos ?? []).length} repositorio${(p?.repos ?? []).length === 1 ? "" : "s"} · conexión con GitHub`} nested>
+          <GithubSection
+            projectId={p?.id} initialAccount={p?.github_account ?? ""} initialRepos={p?.repos ?? []}
+            initialData={p?.github_data ?? null} initialSyncedAt={p?.github_synced_at ?? null}
+          />
         </Collapsible>
 
         {(Object.keys(ROW_LISTS) as RowListKey[]).map((k) => (
