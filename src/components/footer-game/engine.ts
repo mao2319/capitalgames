@@ -3,6 +3,8 @@
  * No usa librerías. Todo está en píxeles CSS; el lienzo se escala por la densidad de la pantalla.
  */
 
+import type { GameSound } from "./sound";
+
 type Vec = { x: number; y: number };
 type Bullet = Vec & { vy: number };
 type Meteor = Vec & { vx: number; vy: number; r: number; rot: number; vr: number; hp: number; shape: number[]; craters: [number, number, number][] };
@@ -49,7 +51,7 @@ export class SpaceGame {
   private over = false;
   private t = 0;
 
-  constructor(private canvas: HTMLCanvasElement, private touch: boolean, private labels: GameLabels) {
+  constructor(private canvas: HTMLCanvasElement, private touch: boolean, private labels: GameLabels, private sound?: GameSound) {
     this.ctx = canvas.getContext("2d")!;
   }
 
@@ -76,21 +78,25 @@ export class SpaceGame {
     if (this.cooldown > 0) return;
     this.cooldown = 0.14;
     this.bullets.push({ x: this.ship.x, y: this.ship.y - 18, vy: -640 });
+    this.sound?.shoot();
   }
 
   restart() {
     this.bullets = []; this.meteors = []; this.enemies = []; this.parts = [];
     this.score = 0; this.lives = MAX_LIVES; this.over = false; this.invuln = 1.2; this.spawn = 0.8;
+    this.sound?.startAmbient();
   }
 
   start() {
     if (this.running) return;
     this.running = true; this.last = 0;
+    if (!this.over) this.sound?.startAmbient();
     this.raf = requestAnimationFrame(this.loop);
   }
 
   stop() {
     this.running = false;
+    this.sound?.stopAmbient();
     cancelAnimationFrame(this.raf);
   }
 
@@ -127,6 +133,7 @@ export class SpaceGame {
 
     // Aparición al azar: más rápido a medida que sube el puntaje.
     const level = 1 + Math.min(this.score / 900, 1);
+    this.sound?.setLevel(level);
     this.spawn -= dt;
     if (this.spawn <= 0) {
       this.spawn = rand(0.55, 1.25) / level;
@@ -146,12 +153,13 @@ export class SpaceGame {
         if (m.hp > 0 && Math.hypot(b.x - m.x, b.y - m.y) < m.r + 3) {
           b.y = -100; m.hp -= 1;
           this.burst(b.x, b.y + 100, 4, "#9aa3d9");
-          if (m.hp <= 0) { this.score += m.r > 22 ? 25 : 10; this.burst(m.x, m.y, Math.round(m.r), "#c9cee6"); }
+          if (m.hp <= 0) { this.score += m.r > 22 ? 25 : 10; this.burst(m.x, m.y, Math.round(m.r), "#c9cee6"); this.sound?.explode(m.r / 32 + 0.2); }
+          else this.sound?.tick();
         }
       }
       for (const e of this.enemies) {
         if (e.r > 0 && Math.hypot(b.x - e.x, b.y - e.y) < e.r + 3) {
-          b.y = -100; e.r = 0; this.score += 50; this.burst(e.x, e.y, 22, RED); this.burst(e.x, e.y, 10, NEON);
+          b.y = -100; e.r = 0; this.score += 50; this.burst(e.x, e.y, 22, RED); this.burst(e.x, e.y, 10, NEON); this.sound?.explode(0.9);
         }
       }
     }
@@ -167,7 +175,8 @@ export class SpaceGame {
         this.lives -= 1; this.invuln = 1.6;
         this.burst(this.ship.x, this.ship.y, 26, "#ffb300"); this.burst(this.ship.x, this.ship.y, 14, PAPER);
         if ("hp" in hit) hit.hp = 0; else hit.r = 0;
-        if (this.lives <= 0) this.over = true;
+        this.sound?.hit();
+        if (this.lives <= 0) { this.over = true; this.sound?.stopAmbient(); this.sound?.over(); }
       }
     }
     this.stepParts(dt);

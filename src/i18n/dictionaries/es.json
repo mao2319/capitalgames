@@ -109,7 +109,9 @@
       "againTouch": "Toca Disparar para jugar de nuevo",
       "left": "Mover a la izquierda",
       "right": "Mover a la derecha",
-      "fire": "Disparar"
+      "fire": "Disparar",
+      "mute": "Silenciar el sonido",
+      "unmute": "Activar el sonido"
     }
   },
   "clients": {

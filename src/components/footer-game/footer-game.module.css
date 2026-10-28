@@ -25,6 +25,13 @@
 .hint { position: absolute; left: 0; right: 0; top: 52px; z-index: 2; padding: 0 var(--gutter); text-align: center; color: var(--paper-dim); font-size: 0.85rem; opacity: 0; transition: opacity 0.7s var(--ease); pointer-events: none; }
 .hint.on { opacity: 1; }
 
+/* Botón de sonido: arriba a la derecha, debajo del puntaje. */
+.soundBtn { position: absolute; top: 38px; right: 8px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 0; background: transparent; color: var(--paper-dim); cursor: pointer; opacity: 0; transition: opacity 0.7s var(--ease), color 0.2s; }
+.soundBtn.on { opacity: 1; }
+.soundBtn:hover { color: var(--paper); }
+.soundBtn:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
+.soundBtn[aria-pressed="false"] { color: #ff8f86; }
+
 /* La barra con el texto del pie va sobre el juego; solo los enlaces reciben clics. */
 .bar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; padding: 28px var(--gutter); pointer-events: none; }
 .bar a { pointer-events: auto; text-decoration: none; }

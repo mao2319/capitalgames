@@ -109,7 +109,9 @@
       "againTouch": "Tap Fire to play again",
       "left": "Move left",
       "right": "Move right",
-      "fire": "Fire"
+      "fire": "Fire",
+      "mute": "Mute sound",
+      "unmute": "Turn sound on"
     }
   },
   "clients": {
