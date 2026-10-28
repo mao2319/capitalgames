@@ -194,16 +194,25 @@ Home con hero orbital, páginas de servicios y productos, contacto con Resend, a
 
 ---
 
-## Estado del proyecto
+## Estado del proyecto (2026-10-28)
 
 | Fase | Estado |
 | --- | --- |
-| 0 Descubrimiento | En curso: faltan capturas, tráiler y dominio |
-| 1 Marca y diseño | Hecha: logo B (Sol G) y concepto del home en `design/` |
-| 2 Base técnica | Hecha (2026-10-27): la raíz del proyecto con Next.js 16, TypeScript, ES/EN, Supabase y Resend conectados por código, CI. Falta crear los proyectos en Supabase, Resend y Vercel |
-| 3 Base de datos | Hecha (2026-10-27): migraciones, seguridad y datos iniciales en `supabase/`, probadas con 25 comprobaciones. Falta aplicarlas a un proyecto real de Supabase |
-| 4 Sitio público | En curso (2026-10-27): el home completo ya está en React en la raíz del proyecto (hero con control de videojuegos, servicios, Plataforma 365, juego, proceso, contacto; ES/EN; menú hamburguesa solo en móvil). Faltan páginas de servicios, productos, juego, nosotros, blog, contacto con formulario y legales |
-| 5 a 10 | Pendientes |
+| 0 Descubrimiento | En curso: faltan capturas, tráiler, dominio y clientes reales |
+| 1 Marca y diseño | Hecha: logo Control NES, home con control de videojuegos (carpeta `design/`) |
+| 2 Base técnica | Hecha: Next.js 16, TypeScript, ES/EN, CI |
+| 3 Base de datos | Hecha y **aplicada** a Supabase (proyecto `portalcapitalgames`): 5 migraciones, reglas de seguridad probadas |
+| 4 Sitio público | En curso: home completo en React y en línea. Faltan páginas de servicios, productos, juego, nosotros, blog, contacto con formulario y legales |
+| 5 Panel admin | En curso: inicio de sesión, inicio y módulo **Productos** (nombre, descripciones, color, enlace, estado, orden). Faltan servicios, juegos, blog, clientes, mensajes, imágenes, SEO y ajustes |
+| 6 Correo | Pendiente: necesita dominio verificado en Resend |
+| 7 a 10 | Pendientes |
 
-Decisión técnica de la fase 2: el multiidioma usa el patrón nativo de Next.js (`proxy.ts` + `app/[lang]` + diccionarios JSON) en vez de `next-intl`, porque esta versión de Next.js trae Cache Components y parámetros raíz que lo hacen más simple.
+## Infraestructura
 
+- **Código:** https://github.com/mao2319/capitalgames (rama `main`; cada push despliega).
+- **Sitio:** https://capitalgames.vercel.app (proyecto `capital-games/capitalgames` en Vercel, plan Hobby).
+- **Base de datos:** Supabase `portalcapitalgames` (`meaqxggfisnpylqdesql`).
+- **Administrador:** `/admin`, usuario `mauricio.campos.oviedo@gmail.com`. La clave se guarda solo en `.env.local` y se crea con `npm run admin:create`.
+- **Vínculos de producto:** se editan en `/admin/productos`. Valores por defecto: Ventas365 Market `https://ventas365.app`, Domicilios365 `https://ventas365.app/domicilios`, Negocios365 `https://ventas365.app/negocios`, Cotizador Seguros365 `https://seguros365-front.vercel.app/`, Patria Milagro Game `https://www.patriamilagrogame.com/`.
+
+Decisión técnica de la fase 2: el multiidioma usa el patrón nativo de Next.js (`proxy.ts` + `app/[lang]` + diccionarios JSON) en vez de `next-intl`.
