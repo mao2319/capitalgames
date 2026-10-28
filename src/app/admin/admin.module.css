@@ -1,14 +1,17 @@
-/* Panel de administración: pantalla de trabajo, sobria y legible. */
+/* Panel de administración: pantalla de trabajo, sobria y legible. Pensado para lo táctil (objetivos de 44 px,
+   letra de 16 px en los campos para que iOS no haga zoom) y ampliado en pantallas grandes. */
+
+/* ---------- acceso ---------- */
 .loginPage { min-height: 100svh; display: grid; place-items: center; padding: 24px var(--gutter); background: var(--space); }
 .loginCard { width: min(420px, 100%); background: var(--deep-2); border-radius: 10px; padding: 32px; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.8); }
 .loginCard h1 { font-size: 1.6rem; }
 .loginCard > p { margin: 4px 0 24px; color: var(--paper-dim); }
 
+/* ---------- campos ---------- */
 .form { display: grid; gap: 16px; }
 .form label, .grid label { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--paper-dim); }
-
 .form input, .form select, .grid input, .grid select {
-  font: inherit; color: var(--paper); background: var(--deep); border: 1.5px solid rgba(243, 239, 228, 0.22);
+  font: inherit; font-size: 1rem; color: var(--paper); background: var(--deep); border: 1.5px solid rgba(243, 239, 228, 0.22);
   border-radius: 8px; padding: 11px 12px; min-height: 44px; width: 100%;
 }
 .grid input[type="color"] { padding: 4px; cursor: pointer; }
@@ -16,40 +19,98 @@
 .error { color: #ff8f86; font-weight: 600; font-size: 0.9rem; }
 .ok { color: #6fe3a8; font-weight: 600; font-size: 0.9rem; }
 .hint { color: var(--paper-dim); max-width: 70ch; margin: 8px 0 24px; }
+.smallHint { color: var(--paper-dim); font-size: 0.82rem; line-height: 1.5; }
+.smallHint code { background: rgba(243, 239, 228, 0.1); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
 .loading { padding: 40px var(--gutter); color: var(--paper-dim); }
 
-.shell { min-height: 100svh; display: grid; grid-template-columns: 240px minmax(0, 1fr); background: var(--space); }
-.side { position: sticky; top: 0; align-self: start; height: 100svh; display: flex; flex-direction: column; gap: 24px; padding: 24px 20px; background: var(--deep); border-right: 1px solid rgba(243, 239, 228, 0.12); }
-.brand { font-weight: 800; font-size: 1.05rem; text-decoration: none; }
-.side nav { display: grid; gap: 4px; }
-.side nav a { padding: 10px 12px; border-radius: 8px; text-decoration: none; font-weight: 600; color: var(--paper-dim); }
-.side nav a:hover { background: rgba(243, 239, 228, 0.08); color: var(--paper); }
+/* ---------- estructura ---------- */
+.shell { min-height: 100svh; display: grid; grid-template-columns: 250px minmax(0, 1fr); background: var(--space); }
+.side { position: sticky; top: 0; align-self: start; height: 100svh; display: flex; flex-direction: column; gap: 24px; padding: 24px 20px; background: var(--deep); border-right: 1px solid rgba(243, 239, 228, 0.12); overflow-y: auto; }
+.sideTop { display: grid; gap: 14px; }
+.brand { font-weight: 800; font-size: 1.05rem; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.nav { display: grid; gap: 4px; }
+.nav a { padding: 11px 12px; min-height: 44px; display: flex; align-items: center; border-radius: 8px; text-decoration: none; font-weight: 600; color: var(--paper-dim); }
+.nav a:hover { background: rgba(243, 239, 228, 0.08); color: var(--paper); }
 .user { margin-top: auto; display: grid; gap: 4px; font-size: 0.85rem; word-break: break-word; }
 .user small { color: var(--paper-dim); }
-.user button { margin-top: 8px; min-height: 40px; border: 1.5px solid rgba(243, 239, 228, 0.3); background: none; color: var(--paper); border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; }
-.user button:hover { background: var(--paper); color: var(--deep); }
+.signOut button { min-height: 44px; padding: 0 16px; border: 1.5px solid rgba(243, 239, 228, 0.3); background: none; color: var(--paper); border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; }
+.signOut button:hover { background: var(--paper); color: var(--deep); }
 
-.main { padding: 32px clamp(16px, 4vw, 48px) 64px; max-width: 1100px; }
+.main { padding: 32px clamp(16px, 4vw, 48px) 64px; max-width: 1100px; min-width: 0; }
 .main h1 { font-size: 2rem; margin-bottom: 4px; }
 .main h2 { font-size: 1.2rem; margin: 28px 0 10px; }
 .stats { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
 .stats div { background: var(--deep-2); border-radius: 10px; padding: 18px 22px; min-width: 200px; }
 .stats b { display: block; font-size: 2.2rem; font-weight: 800; }
 .stats span { color: var(--paper-dim); font-size: 0.9rem; }
-.list { padding-left: 1.2rem; display: grid; gap: 8px; max-width: 70ch; }
-.list a, .link { color: var(--sun); font-weight: 700; }
+.list { padding-left: 1.2rem; display: grid; gap: 10px; max-width: 70ch; }
+.link { color: var(--sun); font-weight: 700; }
+.modules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.modules a { display: grid; gap: 6px; align-content: start; min-height: 44px; padding: 16px 18px; background: var(--deep-2); border-radius: 12px; text-decoration: none; transition: background 0.2s; }
+.modules a:hover { background: #151a45; }
+.modules b { color: var(--sun); font-size: 1.05rem; }
+.modules span { color: var(--paper-dim); font-size: 0.9rem; line-height: 1.5; }
+.link { display: inline-flex; align-items: center; min-height: 44px; }
 
+/* ---------- tarjetas y formularios de edición ---------- */
 .cards { display: grid; gap: 20px; }
-.card { background: var(--deep-2); border-radius: 12px; padding: 22px; display: grid; gap: 18px; }
-.card header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.card header h2 { margin: 0; font-size: 1.25rem; }
-.card header small { color: var(--paper-dim); }
+.card { background: var(--deep-2); border-radius: 12px; padding: 22px; display: grid; gap: 18px; min-width: 0; }
+.card > h2 { margin: 0; font-size: 1.25rem; }
+.cardForm, .newForm { display: grid; gap: 18px; min-width: 0; }
+.cardForm header, .newForm header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cardForm header h2, .newForm header h2 { margin: 0; font-size: 1.25rem; }
+.cardForm header small, .newForm header small { color: var(--paper-dim); word-break: break-all; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
-.card footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; }
+.wide { grid-column: 1 / -1; }
+.card footer, .newForm footer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
+.fieldset { border: 1.5px solid rgba(243, 239, 228, 0.16); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.fieldset legend { padding: 0 8px; font-weight: 700; font-size: 0.9rem; }
 
+.newBox { background: var(--deep-2); border-radius: 12px; margin-bottom: 20px; }
+.newBox summary { cursor: pointer; padding: 16px 22px; min-height: 52px; display: flex; align-items: center; font-weight: 800; color: var(--sun); list-style: none; }
+.newBox summary::-webkit-details-marker { display: none; }
+.newBox[open] summary { border-bottom: 1px solid rgba(243, 239, 228, 0.12); }
+.newBox .newForm { padding: 22px; }
+
+.danger { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding-top: 14px; border-top: 1px solid rgba(243, 239, 228, 0.12); font-size: 0.9rem; color: var(--paper-dim); }
+.btnDanger, .btnGhost { min-height: 44px; padding: 0 16px; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+.btnDanger { background: #c0392b; color: #fff; border: 0; }
+.btnDanger:hover { background: #e04a3a; }
+.btnGhost { background: none; color: var(--paper); border: 1.5px solid rgba(243, 239, 228, 0.3); }
+.btnGhost:hover { background: rgba(243, 239, 228, 0.1); }
+.btnDanger:disabled, .btnGhost:disabled { opacity: 0.6; cursor: wait; }
+
+/* ---------- imágenes de banner ---------- */
+.images { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: start; }
+.imageField { display: grid; gap: 8px; min-width: 0; }
+.imageLabel { font-size: 0.85rem; font-weight: 600; color: var(--paper-dim); }
+.preview { position: relative; width: 100%; max-height: 360px; background: var(--deep); border: 1.5px dashed rgba(243, 239, 228, 0.25); border-radius: 8px; overflow: hidden; display: grid; place-items: center; color: var(--paper-dim); font-size: 0.85rem; }
+.previewImg { object-fit: cover; }
+.imageActions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- móvil ---------- */
 @media (max-width: 860px) {
-  .shell { grid-template-columns: 1fr; }
-  .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-  .user { margin-top: 0; margin-left: auto; text-align: right; }
+  /* minmax(0, 1fr): sin esto, el menú que se desplaza de lado ensancha toda la página. */
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { min-width: 0; position: sticky; top: 0; z-index: 20; height: auto; flex-direction: column; gap: 4px; padding: 10px 14px 6px; border-right: 0; border-bottom: 1px solid rgba(243, 239, 228, 0.12); overflow: visible; }
+  .sideTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  /* Menú de módulos en una fila que se desplaza de lado, con objetivos táctiles de 44 px. */
+  .nav { display: flex; gap: 6px; overflow-x: auto; margin: 0 -14px; padding: 4px 14px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { flex: none; white-space: nowrap; background: rgba(243, 239, 228, 0.06); }
+  .user { display: none; }
+  .main { padding: 20px 16px 56px; }
+  .main h1 { font-size: 1.6rem; }
   .grid { grid-template-columns: 1fr; }
+  .images { grid-template-columns: 1fr; }
+  .preview { max-height: 280px; }
+  .card { padding: 16px; }
+  .newBox .newForm { padding: 16px; }
+  .stats div { flex: 1 1 140px; min-width: 0; }
+  .modules { grid-template-columns: 1fr; }
+  .card footer, .newForm footer { align-items: stretch; flex-direction: column; }
+  .card footer > :global(.btn), .newForm footer > :global(.btn) { width: 100%; justify-content: center; }
+  .danger { align-items: stretch; flex-direction: column; }
+  .danger button { width: 100%; }
+  .imageActions button { flex: 1 1 140px; }
 }

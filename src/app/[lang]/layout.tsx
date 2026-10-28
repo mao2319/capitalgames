@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary, getDictionaryFor } from "@/i18n/dictionaries";
 import { inter } from "@/lib/fonts";
+import { getSiteSettings, resolveSocial } from "@/lib/settings";
 import { SITE } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await lang();
   if (!locale || !hasLocale(locale)) return null;
-  const t = await getDictionary();
+  const [t, settings] = await Promise.all([getDictionary(), getSiteSettings()]);
 
   return (
     <html lang={locale} className={inter.variable}>
@@ -45,7 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <a className="skip" href="#main">{t.nav.skip}</a>
         <Header locale={locale} labels={t.nav} />
         <main id="main">{children}</main>
-        <Footer t={t.footer} />
+        <Footer t={t.footer} social={resolveSocial(settings.social)} />
       </body>
     </html>
   );

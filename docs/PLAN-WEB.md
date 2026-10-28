@@ -201,9 +201,9 @@ Home con hero orbital, páginas de servicios y productos, contacto con Resend, a
 | 0 Descubrimiento | En curso: faltan capturas, tráiler, dominio y clientes reales |
 | 1 Marca y diseño | Hecha: logo Control NES, home con control de videojuegos (carpeta `design/`) |
 | 2 Base técnica | Hecha: Next.js 16, TypeScript, ES/EN, CI |
-| 3 Base de datos | Hecha y **aplicada** a Supabase (proyecto `portalcapitalgames`): 5 migraciones, reglas de seguridad probadas |
+| 3 Base de datos | Hecha y **aplicada** a Supabase (proyecto `portalcapitalgames`): 7 migraciones, reglas de seguridad probadas |
 | 4 Sitio público | En curso: home completo en React y en línea. Faltan páginas de servicios, productos, juego, nosotros, blog, contacto con formulario y legales |
-| 5 Panel admin | En curso: inicio de sesión, inicio y módulo **Productos** (nombre, descripciones, color, enlace, estado, orden). Faltan servicios, juegos, blog, clientes, mensajes, imágenes, SEO y ajustes |
+| 5 Panel admin | En curso: inicio de sesión, **Productos** (crear, editar, eliminar; enlace, banners de escritorio y móvil, categorías de Plataforma 365), **Control remoto** (qué producto abre cada botón), **Lo que construimos** (categorías y servicios), **Contacto y redes** (texto y enlace de los botones de WhatsApp y «Hablemos desde Bogotá», Instagram y TikTok). Faltan juegos, blog, clientes, mensajes, biblioteca de imágenes y SEO |
 | 6 Correo | Pendiente: necesita dominio verificado en Resend |
 | 7 a 10 | Pendientes |
 
@@ -213,6 +213,7 @@ Home con hero orbital, páginas de servicios y productos, contacto con Resend, a
 - **Sitio:** https://capitalgames.vercel.app (proyecto `capital-games/capitalgames` en Vercel, plan Hobby).
 - **Base de datos:** Supabase `portalcapitalgames` (`meaqxggfisnpylqdesql`).
 - **Administrador:** `/admin`, usuario `mauricio.campos.oviedo@gmail.com`. La clave se guarda solo en `.env.local` y se crea con `npm run admin:create`.
+- **Vínculos de producto, banners, control remoto, botones de contacto, redes y servicios:** todo se edita en `/admin`. Las imágenes se suben al bucket público `media` de Supabase Storage (carpeta `products/`).
 - **Vínculos de producto:** se editan en `/admin/productos`. Valores por defecto: Ventas365 Market `https://ventas365.app`, Domicilios365 `https://ventas365.app/domicilios`, Negocios365 `https://ventas365.app/negocios`, Cotizador Seguros365 `https://seguros365-front.vercel.app/`, Patria Milagro Game `https://www.patriamilagrogame.com/`.
 
 Decisión técnica de la fase 2: el multiidioma usa el patrón nativo de Next.js (`proxy.ts` + `app/[lang]` + diccionarios JSON) en vez de `next-intl`.

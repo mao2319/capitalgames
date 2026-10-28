@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import type { Product } from "@/content/catalog";
+import Image from "next/image";
+import type { HomeProduct, PadSlots } from "@/content/catalog";
+import { mediaUrl } from "@/lib/media";
 import type { Locale } from "@/i18n/config";
 import { Controller } from "./Controller";
 import { LAPTOP, PHONE } from "./screens";
@@ -12,7 +14,7 @@ const PAUSE_MS = 12000;
 
 type Labels = { sample: string; padLabel: string; prev: string; next: string; padHint: string };
 
-export function HeroStage({ locale, labels, products }: { locale: Locale; labels: Labels; products: readonly Product[] }) {
+export function HeroStage({ locale, labels, products, slots }: { locale: Locale; labels: Labels; products: readonly HomeProduct[]; slots: PadSlots }) {
   const [current, setCurrent] = useState(0);
   const [pressed, setPressed] = useState<number | null>(null);
   const [led, setLed] = useState<number | null>(null);
@@ -58,7 +60,7 @@ export function HeroStage({ locale, labels, products }: { locale: Locale; labels
     step(e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1);
   };
 
-  const p = products[current];
+  const p = products[current] ?? products[0];
 
   return (
     <div
@@ -71,25 +73,38 @@ export function HeroStage({ locale, labels, products }: { locale: Locale; labels
       <div className={styles.devs}>
         <div className={styles.laptop}>
           <div className={styles.screen}>
-            <div key={p.id} className={styles.fade} dangerouslySetInnerHTML={{ __html: LAPTOP[p.id](p.color) }} />
+            {p.bannerDesktop ? (
+              <div key={p.slug} className={styles.fade}>
+                <Image src={mediaUrl(p.bannerDesktop)} alt={p.name} fill sizes="(max-width: 860px) 92vw, 680px" className={styles.cover} priority={current === 0} />
+              </div>
+            ) : (
+              <div key={p.slug} className={styles.fade} dangerouslySetInnerHTML={{ __html: LAPTOP[p.screen](p.color) }} />
+            )}
           </div>
-          <span className={styles.sample}>{labels.sample}</span>
+          {!p.bannerDesktop && <span className={styles.sample}>{labels.sample}</span>}
           <div className={styles.base} />
         </div>
         <div className={styles.phone} aria-hidden="true">
           <div className={styles.screen}>
-            <div key={p.id} className={styles.fade} dangerouslySetInnerHTML={{ __html: PHONE[p.id](p.color) }} />
+            {p.bannerMobile ? (
+              <div key={p.slug} className={styles.fade}>
+                <Image src={mediaUrl(p.bannerMobile)} alt="" fill sizes="180px" className={styles.cover} />
+              </div>
+            ) : (
+              <div key={p.slug} className={styles.fade} dangerouslySetInnerHTML={{ __html: PHONE[p.screen](p.color) }} />
+            )}
           </div>
         </div>
       </div>
 
       <div className={styles.caption} aria-live="polite">
         <b>{p.name}</b>
-        <span>{p.category[locale]} · {p.tagline[locale]}</span>
+        <span>{p.category.name[locale]}{p.tagline[locale] ? ` · ${p.tagline[locale]}` : ""}</span>
       </div>
 
       <Controller
         products={products}
+        slots={slots}
         current={current}
         pressed={pressed}
         led={led}

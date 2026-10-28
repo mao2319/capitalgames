@@ -10,15 +10,22 @@ async function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className={styles.shell}>
       <aside className={styles.side}>
-        <Link href="/admin" className={styles.brand}>Administración</Link>
-        <nav aria-label="Módulos">
+        <div className={styles.sideTop}>
+          <Link href="/admin" className={styles.brand}>Administración</Link>
+          <form action={signOut} className={styles.signOut}>
+            <button type="submit">Cerrar sesión</button>
+          </form>
+        </div>
+        <nav aria-label="Módulos" className={styles.nav}>
           <Link href="/admin">Inicio</Link>
           <Link href="/admin/productos">Productos</Link>
+          <Link href="/admin/control">Control remoto</Link>
+          <Link href="/admin/servicios">Lo que construimos</Link>
+          <Link href="/admin/contacto">Contacto y redes</Link>
         </nav>
         <div className={styles.user}>
           <span>{email}</span>
           <small>{role === "admin" ? "Administrador" : "Editor"}</small>
-          <form action={signOut}><button type="submit">Cerrar sesión</button></form>
         </div>
       </aside>
       <main className={styles.main}>{children}</main>

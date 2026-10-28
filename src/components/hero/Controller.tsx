@@ -1,7 +1,7 @@
 "use client";
 
 import type { KeyboardEvent } from "react";
-import type { Product } from "@/content/catalog";
+import type { HomeProduct, PadSlots } from "@/content/catalog";
 import styles from "./hero.module.css";
 
 const SEGMENTS: Record<string, string> = {
@@ -27,7 +27,9 @@ function Digit({ x, y, ch }: { x: number; y: number; ch: string }) {
 }
 
 type Props = {
-  products: readonly Product[];
+  /** Productos del inicio; los botones del control abren los que se asignan en /admin/control. */
+  products: readonly HomeProduct[];
+  slots: PadSlots;
   current: number;
   pressed: number | null;
   /** 5..0 mientras cuenta; null en pausa. */
@@ -41,8 +43,14 @@ const onActivate = (fn: () => void) => (e: KeyboardEvent) => {
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); }
 };
 
-export function Controller({ products, current, pressed, led, labels, onPick, onStep }: Props) {
-  const face = (i: number, x: number, y: number, letter: string) => (
+export function Controller({ products, slots, current, pressed, led, labels, onPick, onStep }: Props) {
+  const face = (i: number | undefined, x: number, y: number, letter: string) => i === undefined || i >= products.length ? (
+    // Botón sin producto asignado: se ve apagado y no es interactivo.
+    <g aria-hidden="true" pointerEvents="none" opacity={0.28}>
+      <circle cx={x} cy={y} r={14} fill="#1a2050" stroke="#3a4180" strokeWidth={1} />
+      <text className={styles.letter} x={x} y={y + 4.2} textAnchor="middle" style={{ fill: "#7882d0" }}>{letter}</text>
+    </g>
+  ) : (
     <g
       className={styles.gb} role="button" tabIndex={0} aria-label={products[i].name} aria-pressed={current === i}
       onClick={() => onPick(i)} onKeyDown={onActivate(() => onPick(i))}
@@ -84,17 +92,24 @@ export function Controller({ products, current, pressed, led, labels, onPick, on
         <rect x="94" y="78" width="22" height="16" fill="transparent" onClick={() => onStep(-1)} />
         <rect x="94" y="116" width="22" height="16" fill="transparent" onClick={() => onStep(1)} />
 
-        {/* START = Patria Milagro Game */}
-        <g className={styles.gb} role="button" tabIndex={0} aria-label={products[0].name} aria-pressed={current === 0} onClick={() => onPick(0)} onKeyDown={onActivate(() => onPick(0))}>
-          <title>{products[0].name}</title>
-          <rect className={styles.ring} x="177" y="69" width="86" height="34" rx="17" />
-          <g className={`${styles.face} ${pressed === 0 ? styles.press : ""}`}>
-            <rect x="182" y="76" width="76" height="24" rx="12" fill="#05071a" opacity=".55" />
-            <rect x="182" y="73" width="76" height="24" rx="12" fill={products[0].color} />
-            <path d="M200 78.5l9 6.5-9 6.5z" fill="#fff" />
-            <text className={styles.letter} x="232" y="89" textAnchor="middle" style={{ fill: "#fff", fontSize: 11 }}>START</text>
+        {/* START */}
+        {slots.START === undefined ? (
+          <g aria-hidden="true" pointerEvents="none" opacity={0.28}>
+            <rect x="182" y="73" width="76" height="24" rx="12" fill="#1a2050" stroke="#3a4180" strokeWidth="1" />
+            <text className={styles.letter} x="220" y="89" textAnchor="middle" style={{ fill: "#7882d0", fontSize: 11 }}>START</text>
           </g>
-        </g>
+        ) : (
+          <g className={styles.gb} role="button" tabIndex={0} aria-label={products[slots.START].name} aria-pressed={current === slots.START} onClick={() => onPick(slots.START!)} onKeyDown={onActivate(() => onPick(slots.START!))}>
+            <title>{products[slots.START].name}</title>
+            <rect className={styles.ring} x="177" y="69" width="86" height="34" rx="17" />
+            <g className={`${styles.face} ${pressed === slots.START ? styles.press : ""}`}>
+              <rect x="182" y="76" width="76" height="24" rx="12" fill="#05071a" opacity=".55" />
+              <rect x="182" y="73" width="76" height="24" rx="12" fill={products[slots.START].color} />
+              <path d="M200 78.5l9 6.5-9 6.5z" fill="#fff" />
+              <text className={styles.letter} x="232" y="89" textAnchor="middle" style={{ fill: "#fff", fontSize: 11 }}>START</text>
+            </g>
+          </g>
+        )}
 
         {/* Marca en miniatura */}
         <g transform="translate(209 51) scale(.14)" pointerEvents="none">
@@ -121,10 +136,10 @@ export function Controller({ products, current, pressed, led, labels, onPick, on
         </g>
 
         {/* X arriba, Y izquierda, A derecha, B abajo = productos 365 */}
-        {face(3, 336, 76, "X")}
-        {face(4, 306, 104, "Y")}
-        {face(1, 366, 104, "A")}
-        {face(2, 336, 132, "B")}
+        {face(slots.X, 336, 76, "X")}
+        {face(slots.Y, 306, 104, "Y")}
+        {face(slots.A, 366, 104, "A")}
+        {face(slots.B, 336, 132, "B")}
       </svg>
     </div>
   );

@@ -7,32 +7,30 @@ export const metadata = { title: "Inicio" };
 export default async function Dashboard() {
   const { supabase } = await requireStaff();
 
-  const [all, live, leads] = await Promise.all([
+  const [all, live, services, leads] = await Promise.all([
     supabase.from("products").select("*", { count: "exact", head: true }),
     supabase.from("products").select("*", { count: "exact", head: true }).eq("status", "published"),
+    supabase.from("services").select("*", { count: "exact", head: true }).eq("status", "published"),
     supabase.from("leads").select("*", { count: "exact", head: true }).eq("status", "new"),
   ]);
-  const products = all.count ?? 0;
-  const published = live.count ?? 0;
-  const newLeads = leads.count ?? 0;
 
   return (
     <>
       <h1>Inicio</h1>
       <div className={styles.stats}>
-        <div><b>{published}</b><span>productos publicados de {products}</span></div>
-        <div><b>{newLeads}</b><span>mensajes nuevos</span></div>
+        <div><b>{live.count ?? 0}</b><span>productos publicados de {all.count ?? 0}</span></div>
+        <div><b>{services.count ?? 0}</b><span>servicios publicados</span></div>
+        <div><b>{leads.count ?? 0}</b><span>mensajes nuevos</span></div>
       </div>
+
       <h2>Qué puedes hacer aquí</h2>
-      <ul className={styles.list}>
-        <li>
-          <Link href="/admin/productos">Productos</Link>: nombre, descripción, color, estado y el enlace al portal de
-          cada producto (Plataforma 365 y Patria Milagro Game).
-        </li>
-      </ul>
-      <p className={styles.hint}>
-        Pronto: servicios, juegos, blog, clientes, mensajes, imágenes, SEO y ajustes del sitio.
-      </p>
+      <nav aria-label="Atajos" className={styles.modules}>
+        <Link href="/admin/productos"><b>Productos</b><span>Crear y editar productos y categorías de Plataforma 365, con su enlace y sus banners de escritorio y móvil.</span></Link>
+        <Link href="/admin/control"><b>Control remoto</b><span>Elegir qué producto abre cada botón: START, A, B, X, Y.</span></Link>
+        <Link href="/admin/servicios"><b>Lo que construimos</b><span>Categorías y servicios de esa sección del inicio.</span></Link>
+        <Link href="/admin/contacto"><b>Contacto y redes</b><span>Texto y enlace de los botones de WhatsApp y «Hablemos desde Bogotá», Instagram y TikTok.</span></Link>
+      </nav>
+      <p className={styles.hint}>Pronto: juegos, blog, clientes, mensajes, imágenes y SEO.</p>
     </>
   );
 }

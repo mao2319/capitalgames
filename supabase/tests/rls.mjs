@@ -112,6 +112,32 @@ check("slug inválido se rechaza", !!r.error, r.error ?? "");
 r = await db.query("insert into public.products (slug,name,color) values ('c','c','rojo')").catch((e) => ({ error: e.message }));
 check("color inválido se rechaza", !!r.error, r.error ?? "");
 
+
+// Control remoto (pad_buttons) y ajustes del botón de contacto
+// (una prueba anterior ascendió al editor a admin: se le devuelve su rol)
+await db.exec(`update public.profiles set role = 'editor' where id = '${editor}'`);
+r = await as("anon", null, "select count(*)::int n from public.pad_buttons");
+check("anon lee los botones del control", r.rows?.[0].n === 5, JSON.stringify(r));
+r = await as("anon", null, "update public.pad_buttons set product_id = null returning button");
+check("anon NO modifica los botones del control", !r.rows?.length, r.error ?? "");
+r = await as("authenticated", editor, "update public.pad_buttons set product_id = null where button = 'Y' returning button");
+check("editor reasigna un botón", r.rows?.length === 1, r.error ?? "");
+// intercambiar dos productos entre botones en una sola operación (la unicidad se comprueba al final)
+r = await as("authenticated", editor, "update public.pad_buttons set product_id = case button when 'A' then (select product_id from public.pad_buttons where button='B') when 'B' then (select product_id from public.pad_buttons where button='A') end where button in ('A','B') returning button");
+check("editor intercambia A y B de una sola vez", r.rows?.length === 2, r.error ?? "");
+r = await as("authenticated", editor, "update public.pad_buttons set product_id = (select product_id from public.pad_buttons where button='A') where button = 'X' returning button");
+check("no se permite un producto en dos botones", !!r.error || !r.rows?.length, r.error ?? "");
+r = await as("anon", null, "select value->'hero_whatsapp'->>'url' as u from public.site_settings where key = 'cta'");
+check("anon lee el enlace del botón de contacto", r.rows?.[0]?.u === "https://wa.me/573016226348", JSON.stringify(r));
+r = await as("authenticated", editor, "update public.site_settings set value = '{}'::jsonb where key = 'cta' returning key");
+check("editor NO cambia los botones de contacto (solo admin)", !r.rows?.length, r.error ?? "");
+r = await as("authenticated", admin, "update public.site_settings set value = value || '{\"probe\":1}'::jsonb where key = 'cta' returning key");
+check("admin cambia los botones de contacto", r.rows?.length === 1, r.error ?? "");
+r = await db.query("insert into public.products (slug,name,banner_desktop) values ('b1','b','../secreto.png')").catch((e) => ({ error: e.message }));
+check("ruta de banner con .. se rechaza", !!r.error, r.error ?? "");
+r = await db.query("insert into public.products (slug,name,banner_desktop) values ('b2','b','products/b2/desktop-1.png') returning slug").catch((e) => ({ error: e.message }));
+check("ruta de banner válida se acepta", r.rows?.length === 1, r.error ?? "");
+
 // updated_at
 await db.exec("update public.site_settings set value='{}'::jsonb where key='social'");
 r = await db.query("select updated_at > created_at as ok from (select updated_at, now() - interval '1 second' as created_at from public.site_settings where key='social') t");

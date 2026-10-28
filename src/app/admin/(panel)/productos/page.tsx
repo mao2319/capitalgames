@@ -1,30 +1,66 @@
 import { requireStaff } from "@/lib/admin";
-import { ProductForm, type ProductRow } from "./ProductForm";
+import { PLATFORM_SLUG } from "@/content/catalog";
+import { ProductCategoryForm } from "./CategoryForm";
+import { ProductForm, type CategoryOption, type ProductRow } from "./ProductForm";
 import styles from "../../admin.module.css";
 
 export const metadata = { title: "Productos" };
 
+type Category = { id: string; slug: string; name_es: string; parent_id: string | null; sort_order: number };
+
 export default async function ProductsPage() {
   const { supabase } = await requireStaff();
-  const { data, error } = await supabase
-    .from("products")
-    .select("id,slug,name,tagline_es,tagline_en,color,site_url,status,sort_order,categories(name_es)")
-    .order("sort_order");
+  const [products, categories] = await Promise.all([
+    supabase
+      .from("products")
+      .select("id,slug,name,category_id,tagline_es,tagline_en,color,site_url,screen,banner_desktop,banner_mobile,status,sort_order")
+      .order("sort_order"),
+    supabase.from("categories").select("id,slug,name_es,parent_id,sort_order").eq("kind", "product").order("sort_order"),
+  ]);
 
-  if (error) return <p className={styles.error}>No se pudieron cargar los productos: {error.message}</p>;
+  if (products.error || categories.error) {
+    return <p className={styles.error}>No se pudieron cargar los productos.</p>;
+  }
 
-  const rows = (data ?? []) as unknown as (ProductRow & { categories: { name_es: string } | null })[];
+  // Solo se ofrecen categorías "hoja": un producto va en Comercio, Gestión, Seguros, Juegos o una categoría nueva,
+  // no en el grupo Plataforma 365 en sí.
+  const cats = categories.data as Category[];
+  const parents = new Set(cats.map((c) => c.parent_id).filter(Boolean));
+  const options: CategoryOption[] = cats
+    .filter((c) => !parents.has(c.id))
+    .map((c) => {
+      const parent = cats.find((x) => x.id === c.parent_id);
+      return { id: c.id, label: parent ? `${parent.name_es} › ${c.name_es}` : c.name_es };
+    });
+
+  const rows = products.data as ProductRow[];
+  const nextOrder = rows.reduce((max, r) => Math.max(max, r.sort_order), 0) + 10;
+  const platformChildren = cats.filter((c) => c.parent_id && cats.find((x) => x.id === c.parent_id)?.slug === PLATFORM_SLUG);
+  const nextCategoryOrder = platformChildren.reduce((max, c) => Math.max(max, c.sort_order), 0) + 10;
 
   return (
     <>
       <h1>Productos</h1>
       <p className={styles.hint}>
-        El <b>enlace</b> es a dónde lleva el botón de cada producto en el sitio. Si lo dejas vacío, el botón abre
-        WhatsApp con el nombre del producto. Los cambios se ven en el sitio al guardar.
+        Lo que cambies aquí se ve en el inicio al guardar. El <b>enlace</b> es a dónde lleva el botón de cada producto; si lo
+        dejas vacío, abre WhatsApp con el nombre del producto. Los productos de categorías de Plataforma 365 salen en esa
+        sección, y los de <b>Juegos</b> en la sección del juego (el primero por orden). Qué botón del control abre cada
+        producto se configura en <b>Control remoto</b>.
       </p>
+
+      <details className={styles.newBox}>
+        <summary>+ Nuevo producto</summary>
+        <ProductForm mode="create" categories={options} nextOrder={nextOrder} />
+      </details>
+
+      <details className={styles.newBox}>
+        <summary>+ Nueva categoría de Plataforma 365</summary>
+        <ProductCategoryForm nextOrder={nextCategoryOrder} />
+      </details>
+
       <div className={styles.cards}>
         {rows.map((p) => (
-          <ProductForm key={p.id} product={p} category={p.categories?.name_es ?? ""} />
+          <ProductForm key={p.id} mode="edit" product={p} categories={options} />
         ))}
       </div>
     </>
