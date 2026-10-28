@@ -4,8 +4,10 @@ import { publicEnv } from "@/lib/env";
 
 /** Cliente con la sesión del usuario (panel de administración). Solo en el servidor y en contexto de petición. */
 export async function createClient() {
-  const env = publicEnv();
+  // Primero la petición (cookies) y después las variables: así, al prerenderizar, esto se difiere a
+  // la petición real y no falla la construcción cuando aún no hay variables de entorno.
   const store = await cookies();
+  const env = publicEnv();
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
     cookies: {
       getAll: () => store.getAll(),

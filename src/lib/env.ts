@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // Variables públicas: se leen en el navegador. Las demás solo existen en el servidor.
 const publicSchema = z.object({
-  NEXT_PUBLIC_SITE_URL: z.url(),
+  NEXT_PUBLIC_SITE_URL: z.url().optional(), // si falta, src/lib/site.ts usa el dominio de Vercel
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
 });
