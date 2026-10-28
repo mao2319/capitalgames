@@ -77,7 +77,7 @@ export function HeroStage({ locale, labels, products, slots }: { locale: Locale;
           <div className={styles.screen}>
             {p.bannerDesktop ? (
               <div key={p.slug} className={styles.fade}>
-                <Image src={mediaUrl(p.bannerDesktop)} alt={p.name} fill sizes="(max-width: 860px) 92vw, 680px" className={styles.cover} style={fitStyle(p.bannerDesktopFit)} priority={current === 0} />
+                <Image src={mediaUrl(p.bannerDesktop)} alt={p.name} fill sizes="(max-width: 860px) 92vw, 680px" className={styles.cover} style={fitStyle(p.bannerDesktopFit, 16 / 10)} priority={current === 0} />
               </div>
             ) : (
               <div key={p.slug} className={styles.fade} dangerouslySetInnerHTML={{ __html: LAPTOP[p.screen](p.color) }} />
@@ -91,7 +91,7 @@ export function HeroStage({ locale, labels, products, slots }: { locale: Locale;
           <div className={styles.screen}>
             {p.bannerMobile ? (
               <div key={p.slug} className={styles.fade}>
-                <Image src={mediaUrl(p.bannerMobile)} alt="" fill sizes="180px" className={styles.cover} style={fitStyle(p.bannerMobileFit)} />
+                <Image src={mediaUrl(p.bannerMobile)} alt="" fill sizes="180px" className={styles.cover} style={fitStyle(p.bannerMobileFit, 9 / 18)} />
               </div>
             ) : (
               <div key={p.slug} className={styles.fade} dangerouslySetInnerHTML={{ __html: PHONE[p.screen](p.color) }} />

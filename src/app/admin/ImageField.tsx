@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type ChangeEvent, type KeyboardEvent, type PointerEvent, type WheelEvent } from "react";
-import { DEFAULT_FIT, ZOOM_MAX, ZOOM_MIN, fitStyle, isDefaultFit, normalizeFit, type Fit } from "@/lib/fit";
+import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type PointerEvent, type WheelEvent } from "react";
+import { DEFAULT_FIT, ZOOM_MAX, ZOOM_MIN, constrainFit, fitStyle, isDefaultFit, normalizeFit, wholeZoom, type Fit } from "@/lib/fit";
 import { mediaUrl } from "@/lib/media";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./admin.module.css";
@@ -37,7 +37,6 @@ const ratioOf = (r: string) => { const [w, h] = r.split("/").map((n) => parseFlo
 export function ImageField({ name, label, hint, initial, prefix, ratio, maxWidth, fitName, initialFit }: Props) {
   const [path, setPath] = useState<string | null>(initial);
   const [fit, setFit] = useState<Fit>(initialFit ?? DEFAULT_FIT);
-  const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -46,6 +45,19 @@ export function ImageField({ name, label, hint, initial, prefix, ratio, maxWidth
   const drag = useRef<{ x: number; y: number; fit: Fit } | null>(null);
   const pinch = useRef<{ d: number; zoom: number } | null>(null);
   const adjustable = !!fitName;
+  const frame = ratioOf(ratio);
+
+  // Proporción de la foto original: con ella se sabe cuánto se puede mover sin dejar franjas vacías.
+  useEffect(() => {
+    if (!adjustable || !path) return;
+    let alive = true;
+    const probe = new window.Image();
+    probe.onload = () => {
+      if (alive && probe.naturalWidth && probe.naturalHeight) setFit((f) => constrainFit(normalizeFit({ ...f, ar: probe.naturalWidth / probe.naturalHeight }), frame));
+    };
+    probe.src = mediaUrl(path);
+    return () => { alive = false; };
+  }, [adjustable, path, frame]);
 
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -65,18 +77,14 @@ export function ImageField({ name, label, hint, initial, prefix, ratio, maxWidth
     if (uploadError) return setError("No se pudo subir la imagen. Inténtalo de nuevo.");
     setPath(key);
     setFit(DEFAULT_FIT);      // una foto nueva empieza centrada y rellenando el marco
-    setNatural(null);
   }
 
-  const update = (next: Partial<Fit>) => setFit((f) => normalizeFit({ ...f, ...next }));
+  // La foto solo se mueve mientras le sobra imagen: constrainFit evita las franjas vacías.
+  const update = (next: Partial<Fit>) => setFit((f) => constrainFit(normalizeFit({ ...f, ...next }), frame));
   const zoomBy = (factor: number) => update({ zoom: fit.zoom * factor });
 
   /** «Ver completa»: el zoom con el que la foto entera cabe en el marco (con bordes si las proporciones difieren). */
-  const showWhole = () => {
-    if (!natural) return update({ zoom: 1, x: 0, y: 0 });
-    const frame = ratioOf(ratio), image = natural.w / natural.h;
-    update({ zoom: Math.min(frame / image, image / frame), x: 0, y: 0 });
-  };
+  const showWhole = () => update({ zoom: fit.ar ? wholeZoom(fit.ar, frame) : 1, x: 0, y: 0 });
 
   // ---------------------------------------------------------------- gestos
   const dist = () => { const [a, b] = [...pointers.current.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -136,8 +144,8 @@ export function ImageField({ name, label, hint, initial, prefix, ratio, maxWidth
         {path ? (
           <Image
             src={mediaUrl(path)} alt="" fill sizes="320px" unoptimized draggable={false}
-            className={styles.previewImg} style={fitStyle(fit)}
-            onLoad={(e) => setNatural({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
+            className={styles.previewImg} style={fitStyle(fit, frame)}
+            onLoad={(e) => { const { naturalWidth: w, naturalHeight: h } = e.currentTarget; if (w && h) setFit((f) => constrainFit(normalizeFit({ ...f, ar: w / h }), frame)); }}
           />
         ) : (
           <span>Sin imagen</span>
@@ -153,7 +161,7 @@ export function ImageField({ name, label, hint, initial, prefix, ratio, maxWidth
           />
           <button type="button" className={styles.btnGhost} onClick={() => zoomBy(1.15)} disabled={fit.zoom >= ZOOM_MAX} aria-label="Acercar (zoom +)">+</button>
           <output className={styles.zoomValue}>{Math.round(fit.zoom * 100)}%</output>
-          <button type="button" className={styles.btnGhost} onClick={() => setFit(DEFAULT_FIT)} disabled={isDefaultFit(fit)}>Rellenar y centrar</button>
+          <button type="button" className={styles.btnGhost} onClick={() => setFit((f) => ({ ...DEFAULT_FIT, ar: f.ar }))} disabled={isDefaultFit(fit)}>Rellenar y centrar</button>
           <button type="button" className={styles.btnGhost} onClick={showWhole}>Ver completa</button>
         </div>
       )}
