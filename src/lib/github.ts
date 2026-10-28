@@ -11,7 +11,7 @@ export type GithubData = {
   account: { login: string; type: string; url: string; avatar: string; name: string | null; publicRepos: number };
   repos: GithubRepoData[];
 };
-export type GithubRepoItem = { name: string; url: string; description: string | null; language: string | null; pushedAt: string | null; private: boolean };
+export type GithubRepoItem = { name: string; url: string; description: string | null; language: string | null; pushedAt: string | null; private: boolean; archived: boolean; fork: boolean };
 
 export const ACCOUNT_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 const REPO_RE = /^[A-Za-z0-9._-]{1,100}$/;
@@ -21,13 +21,13 @@ export class GithubError extends Error {}
 const API = "https://api.github.com";
 
 /** Llama a la API de GitHub. El token (opcional) solo vive en el servidor y solo se envía a api.github.com. */
-async function gh<T>(path: string): Promise<T> {
+export async function gh<T>(path: string, raw = false): Promise<T> {
   const token = process.env.GITHUB_TOKEN;
   let res: Response;
   try {
     res = await fetch(API + path, {
       headers: {
-        Accept: "application/vnd.github+json",
+        Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "capital-games-portal",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -40,15 +40,25 @@ async function gh<T>(path: string): Promise<T> {
   }
   if (res.status === 404) throw new GithubError("GitHub no encontró esa cuenta o repositorio (si es privado, el servidor necesita un token con permiso de lectura).");
   if (res.status === 401) throw new GithubError("El token de GitHub del servidor no es válido.");
-  if (res.status === 403 || res.status === 429) throw new GithubError("GitHub limitó las consultas. Espera unos minutos o configura GITHUB_TOKEN en el servidor.");
+  if (res.status === 403 || res.status === 429) {
+    // 403 puede ser el límite de consultas o un token sin permiso sobre ese repositorio; se distinguen por el encabezado y el mensaje.
+    if (res.headers.get("x-ratelimit-remaining") === "0" || res.status === 429) {
+      throw new GithubError("GitHub limitó las consultas. Espera unos minutos o configura GITHUB_TOKEN en el servidor.");
+    }
+    const body = (await res.text().catch(() => "")).toLowerCase();
+    if (body.includes("not accessible")) {
+      throw new GithubError("El token de GitHub no tiene permiso para leer el contenido de este repositorio. Crea un token clásico con el permiso «repo», o uno de acceso fino con «Contents: Read-only» sobre los repositorios.");
+    }
+    throw new GithubError("GitHub rechazó la consulta (403). Revisa los permisos del token.");
+  }
   if (!res.ok) throw new GithubError(`GitHub respondió con un error (${res.status}).`);
-  return (await res.json()) as T;
+  return (raw ? await res.text() : await res.json()) as T;
 }
 
 type RawUser = { login: string; type: string; html_url: string; avatar_url: string; name: string | null; public_repos: number };
 type RawRepo = {
   name: string; full_name: string; html_url: string; description: string | null; language: string | null; pushed_at: string | null;
-  private: boolean; archived: boolean; default_branch: string; stargazers_count: number; open_issues_count: number;
+  private: boolean; archived: boolean; fork?: boolean; default_branch: string; stargazers_count: number; open_issues_count: number;
 };
 
 async function getAccount(account: string): Promise<RawUser> {
@@ -66,7 +76,7 @@ export async function listRepos(account: string): Promise<GithubRepoItem[]> {
     if (me?.login.toLowerCase() === user.login.toLowerCase()) path = "/user/repos?per_page=100&sort=pushed&affiliation=owner";
   }
   const repos = await gh<RawRepo[]>(path);
-  return repos.map((r) => ({ name: r.name, url: r.html_url, description: r.description, language: r.language, pushedAt: r.pushed_at, private: r.private }));
+  return repos.map((r) => ({ name: r.name, url: r.html_url, description: r.description, language: r.language, pushedAt: r.pushed_at, private: r.private, archived: r.archived, fork: !!r.fork }));
 }
 
 async function repoDetails(owner: string, repoName: string): Promise<GithubRepoData> {

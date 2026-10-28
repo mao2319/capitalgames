@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import type { GithubData, GithubRepoData, GithubRepoItem } from "@/lib/github";
-import { listGithubRepos, syncProjectGithub } from "../../project-actions";
+import type { StackKey } from "@/content/stack";
+import type { Evidence } from "@/lib/github-stack";
+import { listGithubRepos, scanProjectStack, syncProjectGithub } from "../../project-actions";
 import styles from "../../admin.module.css";
 
 export type RepoRef = { url: string; label: string };
@@ -49,20 +51,22 @@ function RepoCard({ repo, label }: { repo: GithubRepoData; label: string }) {
  * (web, Android, iOS…). «Sincronizar» trae de GitHub la descripción, los lenguajes y el último commit de cada uno.
  */
 export function GithubSection({
-  projectId, initialAccount, initialRepos, initialData, initialSyncedAt,
+  projectId, initialAccount, initialRepos, initialData, initialSyncedAt, onDetected,
 }: {
   projectId?: string;
   initialAccount: string;
   initialRepos: RepoRef[];
   initialData: GithubData | null;
   initialSyncedAt: string | null;
+  /** Recibe las tecnologías detectadas y devuelve cuántas son nuevas para la ficha. */
+  onDetected: (stack: Record<StackKey, string[]>, evidence: Evidence[]) => number;
 }) {
   const [account, setAccount] = useState(initialAccount);
   const [repos, setRepos] = useState<RepoRef[]>(initialRepos);
   const [available, setAvailable] = useState<GithubRepoItem[] | null>(null);
   const [data, setData] = useState<GithubData | null>(initialData);
   const [syncedAt, setSyncedAt] = useState<string | null>(initialSyncedAt);
-  const [busy, setBusy] = useState<"" | "list" | "sync">("");
+  const [busy, setBusy] = useState<"" | "list" | "sync" | "scan">("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [filter, setFilter] = useState("");
 
@@ -89,6 +93,21 @@ export function GithubSection({
     setData(res.data); setSyncedAt(res.syncedAt);
     setRepos((list) => list.map((r, i) => ({ ...r, url: res.data.repos[i]?.url ?? r.url })));
     setMessage({ ok: true, text: "Sincronizado con GitHub y guardado en la ficha." });
+  }
+
+  async function scan() {
+    setBusy("scan"); setMessage(null);
+    const res = await scanProjectStack(account, repos);
+    setBusy("");
+    if (!res.ok) return setMessage({ ok: false, text: res.message });
+    const added = onDetected(res.stack, res.evidence);
+    const total = Object.values(res.stack).reduce((n, l) => n + l.length, 0);
+    setMessage({
+      ok: true,
+      text: total === 0
+        ? "No se reconoció ninguna tecnología en los archivos de configuración de estos repositorios."
+        : `Se detectaron ${total} tecnologías y se marcaron ${added} nuevas en «Tecnologías». Revisa la lista y guarda la ficha.${res.truncated ? " El repositorio es muy grande: el escaneo pudo quedar incompleto." : ""}`,
+    });
   }
 
   const shown = (available ?? []).filter((r) => r.name.toLowerCase().includes(filter.trim().toLowerCase()));
@@ -156,6 +175,9 @@ export function GithubSection({
         ) : (
           <p className={styles.smallHint}>Al crear el proyecto podrás sincronizar los datos de GitHub.</p>
         )}
+        <button type="button" className={styles.btnGhost} onClick={scan} disabled={busy !== "" || !account.trim() || repos.length === 0}>
+          {busy === "scan" ? "Escaneando…" : "Escanear tecnologías"}
+        </button>
         {syncedAt && <span className={styles.ghMeta}>Última sincronización: {new Date(syncedAt).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" })}</span>}
       </div>
       {message && <p role={message.ok ? "status" : "alert"} className={message.ok ? styles.ok : styles.error}>{message.text}</p>}

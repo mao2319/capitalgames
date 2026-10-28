@@ -7,16 +7,15 @@ import styles from "../../admin.module.css";
  * Selector de varias opciones con etiquetas: se marcan las comunes y se pueden añadir otras escribiéndolas.
  * El valor viaja como JSON en un campo oculto con el nombre dado.
  */
-export function TechPicker({ name, label, options, initial }: { name: string; label: string; options: readonly string[]; initial: string[] }) {
-  const [selected, setSelected] = useState<string[]>(initial);
+export function TechPicker({ name, label, options, selected, onChange }: { name: string; label: string; options: readonly string[]; selected: string[]; onChange: (next: string[]) => void }) {
   const [draft, setDraft] = useState("");
   // Las opciones comunes primero y, después, las que se añadieron a mano.
   const all = [...options, ...selected.filter((s) => !options.includes(s))];
 
-  const toggle = (o: string) => setSelected((s) => (s.includes(o) ? s.filter((x) => x !== o) : [...s, o]));
+  const toggle = (o: string) => onChange(selected.includes(o) ? selected.filter((x) => x !== o) : [...selected, o]);
   const add = () => {
     const v = draft.trim().slice(0, 40);
-    if (v && !selected.includes(v)) setSelected((s) => [...s, v]);
+    if (v && !selected.includes(v)) onChange([...selected, v]);
     setDraft("");
   };
 

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { PROJECT_STATUS, ROW_LISTS, STACK_KEYS, STACK_LABEL, STACK_OPTIONS, type ProjectStatus, type RowItem, type RowListKey } from "@/content/stack";
+import { useEffect, useRef, useState } from "react";
+import { PROJECT_STATUS, ROW_LISTS, STACK_KEYS, STACK_LABEL, STACK_OPTIONS, type ProjectStatus, type RowItem, type RowListKey, type StackKey } from "@/content/stack";
 import { ConfirmDelete } from "../../ConfirmDelete";
 import { createProject, deleteProject, updateProject } from "../../project-actions";
 import { useAdminForm } from "../../useAdminForm";
 import { Collapsible } from "../../Collapsible";
 import type { GithubData } from "@/lib/github";
+import type { Evidence } from "@/lib/github-stack";
 import { GithubSection, type RepoRef } from "./GithubSection";
 import { RowsEditor } from "./RowsEditor";
 import { TechPicker } from "./TechPicker";
@@ -42,11 +43,38 @@ export function ProjectForm({ project, products }: { project?: ProjectRow; produ
   const p = project;
   const { state, pending, onSubmit } = useAdminForm(creating ? createProject : updateProject);
   const formRef = useRef<HTMLFormElement>(null);
+  const emptyStack = (): Record<StackKey, string[]> => ({ frontend: p?.frontend ?? [], backend: p?.backend ?? [], databases: p?.databases ?? [], email_services: p?.email_services ?? [], deploy_platforms: p?.deploy_platforms ?? [] });
+  const [stack, setStack] = useState(emptyStack);
+  const [found, setFound] = useState<Evidence[]>([]);
+
+  /** Suma lo detectado en GitHub a lo ya elegido (nunca quita lo que se marcó a mano). Devuelve cuántas tecnologías son nuevas. */
+  const addDetected = (detected: Record<StackKey, string[]>, evidence: Evidence[]) => {
+    let added = 0;
+    setStack((cur) => {
+      const next = { ...cur };
+      for (const k of STACK_KEYS) {
+        const fresh = detected[k].filter((t) => !cur[k].includes(t));
+        added += fresh.length;
+        next[k] = [...cur[k], ...fresh];
+      }
+      return next;
+    });
+    setFound(evidence);
+    return added;
+  };
 
   // Tras crear un proyecto, el formulario queda limpio para el siguiente.
   useEffect(() => {
     if (creating && state.ok) formRef.current?.reset();
   }, [creating, state]);
+
+  // Tras crear, las tecnologías elegidas también se limpian (se ajusta durante el render, sin efecto).
+  const [handled, setHandled] = useState<number | undefined>(undefined);
+  if (creating && state.ok && state.nonce !== handled) {
+    setHandled(state.nonce);
+    setStack({ frontend: [], backend: [], databases: [], email_services: [], deploy_platforms: [] });
+    setFound([]);
+  }
 
   return (
     <div className={styles.foldInner}>
@@ -82,14 +110,22 @@ export function ProjectForm({ project, products }: { project?: ProjectRow; produ
 
         <Collapsible title="Tecnologías" summary="Frontend, backend, base de datos, correos y deploy" nested>
           {STACK_KEYS.map((k) => (
-            <TechPicker key={k} name={k} label={STACK_LABEL[k]} options={STACK_OPTIONS[k]} initial={p?.[k] ?? []} />
+            <TechPicker key={k} name={k} label={STACK_LABEL[k]} options={STACK_OPTIONS[k]} selected={stack[k]} onChange={(next) => setStack((c) => ({ ...c, [k]: next }))} />
           ))}
+          {found.length > 0 && (
+            <div className={styles.scanFound}>
+              <b>Detectado en GitHub</b>
+              <ul>
+                {found.map((e) => <li key={`${e.repo}-${e.tech}`}><span>{e.tech}</span><small>{e.repo} · {e.file}</small></li>)}
+              </ul>
+            </div>
+          )}
         </Collapsible>
 
         <Collapsible title="Código" summary={`${(p?.repos ?? []).length} repositorio${(p?.repos ?? []).length === 1 ? "" : "s"} · conexión con GitHub`} nested>
           <GithubSection
             projectId={p?.id} initialAccount={p?.github_account ?? ""} initialRepos={p?.repos ?? []}
-            initialData={p?.github_data ?? null} initialSyncedAt={p?.github_synced_at ?? null}
+            initialData={p?.github_data ?? null} initialSyncedAt={p?.github_synced_at ?? null} onDetected={addDetected}
           />
         </Collapsible>
 

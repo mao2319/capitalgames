@@ -209,3 +209,22 @@
 .ghCard p { margin: 0; overflow-wrap: anywhere; }
 .ghMeta { font-size: 0.82rem; color: var(--paper-dim); }
 .ghActions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.scanFound { margin-top: 10px; padding: 12px; border-radius: 12px; background: rgba(243, 239, 228, 0.05); display: grid; gap: 8px; }
+.scanFound ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.scanFound li { display: grid; gap: 1px; overflow-wrap: anywhere; }
+.scanFound small { color: var(--paper-dim); font-size: 0.78rem; }
+
+/* Importar proyectos desde GitHub. */
+.importList { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.importList > li { padding: 12px; border: 1px solid rgba(243, 239, 228, 0.16); border-radius: 12px; display: grid; gap: 8px; }
+.importDone { opacity: 0.6; }
+.importHead { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; }
+.importHead > input[type="checkbox"] { width: 22px; height: 22px; flex: none; accent-color: var(--sun); margin-top: 10px; }
+.importHead > span { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.importHead small { color: var(--paper-dim); font-size: 0.8rem; }
+.importName { font: inherit; font-size: 1rem; font-weight: 700; color: var(--paper); background: var(--deep); border: 1.5px solid rgba(243, 239, 228, 0.22); border-radius: 8px; padding: 9px 12px; min-height: 44px; width: 100%; min-width: 0; }
+.importRepos { list-style: none; margin: 0; padding: 0 0 0 34px; display: grid; gap: 4px; }
+.importRepos li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; }
+.importRepos small { color: var(--paper-dim); }
+.checkRow { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.checkRow input { width: 22px; height: 22px; accent-color: var(--sun); flex: none; }

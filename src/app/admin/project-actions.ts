@@ -5,6 +5,8 @@ import { z } from "zod";
 import { PROJECT_STATUS, ROW_LISTS, STACK_KEYS, type RowListKey } from "@/content/stack";
 import { requireStaff } from "@/lib/admin";
 import { ACCOUNT_RE, GithubError, listRepos, parseRepoUrl, syncGithub, type GithubData, type GithubRepoItem } from "@/lib/github";
+import { groupRepos, type GroupRepo } from "@/lib/github-group";
+import { scanStack, type ScanResult } from "@/lib/github-stack";
 import type { FormState } from "./actions";
 
 const NOT_ADMIN: FormState = { ok: false, message: "Solo un administrador puede ver y cambiar las fichas de proyecto." };
@@ -174,4 +176,173 @@ export async function syncProjectGithub(id: string, account: string, repos: { ur
   } catch (e) {
     return { ok: false, message: e instanceof GithubError ? e.message : "No se pudo consultar GitHub." };
   }
+}
+
+export type StackScanResult =
+  | { ok: true; stack: ScanResult["stack"]; evidence: ScanResult["evidence"]; scanned: string[]; truncated: boolean }
+  | { ok: false; message: string };
+
+/** Deduce las tecnologías del proyecto leyendo los archivos de configuración de sus repositorios en GitHub. */
+export async function scanProjectStack(account: string, repos: { url: string; label: string }[]): Promise<StackScanResult> {
+  const { role } = await requireStaff();
+  if (role !== "admin") return { ok: false, message: NOT_ADMIN.message };
+  const login = String(account).trim();
+  if (!ACCOUNT_RE.test(login)) return { ok: false, message: "Escribe una cuenta de GitHub válida." };
+  const parsed = reposSchema.safeParse(repos);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  if (parsed.data.length === 0) return { ok: false, message: "Primero elige al menos un repositorio del proyecto." };
+
+  const names: { name: string }[] = [];
+  for (const r of parsed.data) {
+    const p = parseRepoUrl(r.url)!;
+    if (p.owner.toLowerCase() !== login.toLowerCase()) return { ok: false, message: `El repositorio «${p.repo}» no pertenece a la cuenta ${login}.` };
+    names.push({ name: p.repo });
+  }
+  try {
+    const res = await scanStack(login, names);
+    return { ok: true, ...res };
+  } catch (e) {
+    return { ok: false, message: e instanceof GithubError ? e.message : "No se pudo escanear el repositorio." };
+  }
+}
+
+// ---------------------------------------------------------------- importar proyectos desde GitHub
+export type ImportRepo = GroupRepo & { linkedTo: string | null };
+export type ImportGroup = {
+  name: string;
+  slug: string;
+  repos: ImportRepo[];
+  /** new: se crea; merge: ya hay un proyecto con ese nombre y se le añaden los repositorios que falten; exists: todo está ya registrado. */
+  status: "new" | "merge" | "exists";
+  existingName: string | null;
+  /** El repositorio de perfil de la cuenta (mismo nombre que el usuario) no suele ser un proyecto. */
+  profile: boolean;
+};
+export type ImportPreview = { ok: true; groups: ImportGroup[] } | { ok: false; message: string };
+export type ImportResult =
+  | { ok: true; created: number; merged: number; skipped: number; scanned: number; note: string | null }
+  | { ok: false; message: string };
+
+type ProjectLite = { id: string; name: string; slug: string; repos: { url: string; label: string }[]; frontend: string[]; backend: string[]; databases: string[]; email_services: string[]; deploy_platforms: string[]; github_account: string | null };
+
+async function loadProjects(supabase: Awaited<ReturnType<typeof requireStaff>>["supabase"]) {
+  const { data } = await supabase.from("projects").select("id,name,slug,repos,frontend,backend,databases,email_services,deploy_platforms,github_account");
+  return (data ?? []) as ProjectLite[];
+}
+/**
+ * Proyecto ya registrado al que corresponde un nombre: mismo nombre, mismo sin guiones (patria-milagro = patriamilagro)
+ * o que termine igual (cotizador-seguros365 para seguros365). Así no se duplican proyectos con otro formato de nombre.
+ */
+function findTarget(projects: ProjectLite[], slug: string) {
+  const flat = (v: string) => v.replace(/-/g, "");
+  const key = flat(slug);
+  return (
+    projects.find((p) => p.slug === slug) ??
+    projects.find((p) => flat(p.slug) === key) ??
+    (key.length >= 6 ? projects.find((p) => flat(p.slug).endsWith(key)) : undefined)
+  );
+}
+const linkedMap = (projects: ProjectLite[]) => {
+  const m = new Map<string, string>();
+  for (const p of projects) for (const r of p.repos) m.set(r.url.toLowerCase(), p.name);
+  return m;
+};
+
+/** Agrupa los repositorios de la cuenta en proyectos y marca cuáles ya existen en el panel (para no duplicarlos). */
+export async function previewGithubImport(account: string): Promise<ImportPreview> {
+  const { supabase, role } = await requireStaff();
+  if (role !== "admin") return { ok: false, message: NOT_ADMIN.message };
+  const login = String(account).trim();
+  if (!ACCOUNT_RE.test(login)) return { ok: false, message: "Escribe una cuenta de GitHub válida (solo letras, números y guiones)." };
+
+  try {
+    const [repos, projects] = await Promise.all([listRepos(login), loadProjects(supabase)]);
+    const linked = linkedMap(projects);
+    const groups: ImportGroup[] = groupRepos(repos.filter((r) => !r.archived)).map((g) => {
+      const items: ImportRepo[] = g.repos.map((r) => ({ ...r, linkedTo: linked.get(r.url.toLowerCase()) ?? null }));
+      const target = findTarget(projects, g.slug);
+      const missing = items.filter((r) => !r.linkedTo);
+      return {
+        name: g.name, slug: g.slug, repos: items,
+        status: missing.length === 0 ? "exists" : target ? "merge" : "new",
+        existingName: target?.name ?? (missing.length === 0 ? items[0].linkedTo : null),
+        profile: g.repos.length === 1 && g.repos[0].name.toLowerCase() === login.toLowerCase(),
+      };
+    });
+    return { ok: true, groups };
+  } catch (e) {
+    return { ok: false, message: e instanceof GithubError ? e.message : "No se pudo consultar GitHub." };
+  }
+}
+
+const importSchema = z
+  .array(z.object({ name: z.string().trim().min(1).max(80), repos: reposSchema }))
+  .min(1, "Marca al menos un proyecto para importar.")
+  .max(40, "Máximo 40 proyectos por importación.");
+
+/**
+ * Crea un proyecto por cada grupo marcado y, si ya existe uno con ese nombre, le añade los repositorios que no tenga.
+ * Un repositorio que ya está en cualquier proyecto nunca se vuelve a registrar. Con `scan`, además deduce las tecnologías.
+ */
+export async function importGithubProjects(account: string, groups: { name: string; repos: { url: string; label: string }[] }[], scan: boolean): Promise<ImportResult> {
+  const { supabase, role } = await requireStaff();
+  if (role !== "admin") return { ok: false, message: NOT_ADMIN.message };
+  const login = String(account).trim();
+  if (!ACCOUNT_RE.test(login)) return { ok: false, message: "Escribe una cuenta de GitHub válida." };
+  const parsed = importSchema.safeParse(groups);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+
+  let projects = await loadProjects(supabase);
+  const linked = linkedMap(projects);
+  let created = 0, merged = 0, skipped = 0, scanned = 0;
+  let note: string | null = null;
+
+  for (const g of parsed.data) {
+    const slug = slugify(g.name);
+    if (!slug) { skipped++; continue; }
+    const fresh = g.repos.filter((r) => {
+      const p = parseRepoUrl(r.url);
+      return p && p.owner.toLowerCase() === login.toLowerCase() && !linked.has(r.url.toLowerCase());
+    });
+    if (fresh.length === 0) { skipped++; continue; }
+
+    const existing = findTarget(projects, slug);
+    let target: ProjectLite;
+    if (existing) {
+      const repos = [...existing.repos, ...fresh];
+      const { error } = await supabase.from("projects").update({ repos, github_account: existing.github_account ?? login }).eq("id", existing.id);
+      if (error) { skipped++; continue; }
+      target = { ...existing, repos };
+      merged++;
+    } else {
+      const { data, error } = await supabase
+        .from("projects")
+        .insert({ name: g.name, slug, status: "development", github_account: login, repos: fresh })
+        .select("id,name,slug,repos,frontend,backend,databases,email_services,deploy_platforms,github_account")
+        .single();
+      if (error || !data) { skipped++; continue; }
+      target = data as ProjectLite;
+      created++;
+    }
+    for (const r of fresh) linked.set(r.url.toLowerCase(), target.name);
+
+    if (scan) {
+      try {
+        const res = await scanStack(login, fresh.map((r) => ({ name: parseRepoUrl(r.url)!.repo })));
+        const union = (a: string[], b: string[]) => [...new Set([...a, ...b])];
+        const { error } = await supabase.from("projects").update({
+          frontend: union(target.frontend, res.stack.frontend), backend: union(target.backend, res.stack.backend),
+          databases: union(target.databases, res.stack.databases), email_services: union(target.email_services, res.stack.email_services),
+          deploy_platforms: union(target.deploy_platforms, res.stack.deploy_platforms),
+        }).eq("id", target.id);
+        if (!error) scanned++;
+      } catch (e) {
+        note ??= e instanceof GithubError ? e.message : "No se pudieron escanear las tecnologías.";
+      }
+    }
+    projects = await loadProjects(supabase);
+  }
+
+  revalidatePath("/admin/proyectos");
+  return { ok: true, created, merged, skipped, scanned, note };
 }

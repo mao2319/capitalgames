@@ -1,10 +1,10 @@
 /** Opciones de los selectores de la ficha de proyecto (/admin/proyectos). Siempre se pueden añadir otras a mano. */
 export const STACK_OPTIONS = {
-  frontend: ["React", "Next.js", "Vue", "Nuxt", "Angular", "Svelte", "Astro", "HTML / CSS / JS", "jQuery", "React Native", "Flutter", "Unity", "Godot", "TypeScript", "Tailwind CSS"],
+  frontend: ["React", "Next.js", "Vue", "Nuxt", "Angular", "Svelte", "Astro", "HTML / CSS / JS", "jQuery", "React Native", "Flutter", "Android (Kotlin/Java)", "iOS (Swift)", "Unity", "Godot", "TypeScript", "Tailwind CSS"],
   backend: ["Node.js", "Express", "NestJS", "Next.js (servidor)", "C# / .NET", "Go", "Python", "Django", "FastAPI", "Java / Spring", "PHP / Laravel", "Ruby on Rails", "Supabase Edge Functions"],
   databases: ["Supabase", "PostgreSQL", "MySQL", "MongoDB", "SQL Server", "SQLite", "Firebase", "Redis", "PlanetScale", "Neon"],
   email_services: ["Resend", "SendGrid", "Amazon SES", "Mailgun", "Postmark", "SMTP propio", "Gmail / Google Workspace"],
-  deploy_platforms: ["Vercel", "Netlify", "Cloudflare", "AWS", "Google Cloud", "Azure", "Railway", "Render", "Fly.io", "DigitalOcean", "Servidor propio (VPS)"],
+  deploy_platforms: ["Vercel", "Netlify", "Cloudflare", "AWS", "Google Cloud", "Azure", "Railway", "Render", "Fly.io", "DigitalOcean", "Servidor propio (VPS)", "Docker"],
 } as const;
 
 export type StackKey = keyof typeof STACK_OPTIONS;
