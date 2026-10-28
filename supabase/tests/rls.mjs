@@ -117,7 +117,7 @@ check("color inválido se rechaza", !!r.error, r.error ?? "");
 // (una prueba anterior ascendió al editor a admin: se le devuelve su rol)
 await db.exec(`update public.profiles set role = 'editor' where id = '${editor}'`);
 r = await as("anon", null, "select count(*)::int n from public.pad_buttons");
-check("anon lee los botones del control", r.rows?.[0].n === 5, JSON.stringify(r));
+check("anon lee los botones del control", r.rows?.[0].n === 9, JSON.stringify(r));
 r = await as("anon", null, "update public.pad_buttons set product_id = null returning button");
 check("anon NO modifica los botones del control", !r.rows?.length, r.error ?? "");
 r = await as("authenticated", editor, "update public.pad_buttons set product_id = null where button = 'Y' returning button");
@@ -137,6 +137,24 @@ r = await db.query("insert into public.products (slug,name,banner_desktop) value
 check("ruta de banner con .. se rechaza", !!r.error, r.error ?? "");
 r = await db.query("insert into public.products (slug,name,banner_desktop) values ('b2','b','products/b2/desktop-1.png') returning slug").catch((e) => ({ error: e.message }));
 check("ruta de banner válida se acepta", r.rows?.length === 1, r.error ?? "");
+
+// Fichas de proyecto: solo administradores
+r = await as("anon", null, "select count(*)::int n from public.projects");
+check("anon NO ve los proyectos", r.rows?.[0].n === 0, JSON.stringify(r));
+r = await as("authenticated", editor, "select count(*)::int n from public.projects");
+check("editor NO ve los proyectos", r.rows?.[0].n === 0, JSON.stringify(r));
+r = await as("authenticated", editor, "insert into public.projects (name, slug) values ('x', 'x') returning id");
+check("editor NO crea proyectos", !!r.error || !r.rows?.length, r.error ?? "");
+r = await as("authenticated", admin, "select count(*)::int n from public.projects");
+check("admin ve los proyectos sembrados", r.rows?.[0].n === 4, JSON.stringify(r));
+r = await as("authenticated", admin, "insert into public.projects (name, slug, status, frontend) values ('Prueba', 'prueba', 'production', array['React']) returning id");
+check("admin crea un proyecto", r.rows?.length === 1, r.error ?? "");
+r = await as("authenticated", admin, "insert into public.projects (name, slug, status) values ('Mala', 'mala', 'volando') returning id");
+check("estado inválido se rechaza", !!r.error, r.error ?? "");
+r = await as("authenticated", admin, "insert into public.projects (name, slug) values ('Otra', 'prueba') returning id");
+check("slug repetido se rechaza", !!r.error, r.error ?? "");
+r = await as("authenticated", admin, "delete from public.projects where slug = 'prueba' returning id");
+check("admin elimina un proyecto", r.rows?.length === 1, r.error ?? "");
 
 // updated_at
 await db.exec("update public.site_settings set value='{}'::jsonb where key='social'");
