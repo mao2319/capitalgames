@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { PRODUCTS } from "@/content/catalog";
+import type { Product } from "@/content/catalog";
 import type { Locale } from "@/i18n/config";
 import { Controller } from "./Controller";
 import { LAPTOP, PHONE } from "./screens";
@@ -12,7 +12,7 @@ const PAUSE_MS = 12000;
 
 type Labels = { sample: string; padLabel: string; prev: string; next: string; padHint: string };
 
-export function HeroStage({ locale, labels }: { locale: Locale; labels: Labels }) {
+export function HeroStage({ locale, labels, products }: { locale: Locale; labels: Labels; products: readonly Product[] }) {
   const [current, setCurrent] = useState(0);
   const [pressed, setPressed] = useState<number | null>(null);
   const [led, setLed] = useState<number | null>(null);
@@ -41,16 +41,16 @@ export function HeroStage({ locale, labels }: { locale: Locale; labels: Labels }
       }
       if (!nextAt.current) nextAt.current = now + CYCLE_MS;
       if (now >= nextAt.current) {
-        select((currentRef.current + 1) % PRODUCTS.length, false);
+        select((currentRef.current + 1) % products.length, false);
         nextAt.current = now + CYCLE_MS;
       }
       // 5,4,3,2,1,0: el 5 y el 0 duran medio segundo, el resto uno.
       setLed(Math.min(5, Math.max(0, Math.round((nextAt.current - now) / 1000))));
     }, 100);
     return () => window.clearInterval(id);
-  }, [select]);
+  }, [select, products.length]);
 
-  const step = (direction: 1 | -1) => select((currentRef.current + direction + PRODUCTS.length) % PRODUCTS.length, true);
+  const step = (direction: 1 | -1) => select((currentRef.current + direction + products.length) % products.length, true);
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
@@ -58,7 +58,7 @@ export function HeroStage({ locale, labels }: { locale: Locale; labels: Labels }
     step(e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1);
   };
 
-  const p = PRODUCTS[current];
+  const p = products[current];
 
   return (
     <div
@@ -89,7 +89,7 @@ export function HeroStage({ locale, labels }: { locale: Locale; labels: Labels }
       </div>
 
       <Controller
-        products={PRODUCTS}
+        products={products}
         current={current}
         pressed={pressed}
         led={led}

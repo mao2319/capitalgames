@@ -2,6 +2,7 @@ import { match } from "@formatjs/intl-localematcher";
 import Negotiator from "negotiator";
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, hasLocale, LANG_COOKIE, locales } from "@/i18n/config";
+import { adminSession } from "@/lib/supabase/proxy";
 
 function preferredLocale(request: NextRequest) {
   const saved = request.cookies.get(LANG_COOKIE)?.value;
@@ -14,14 +15,18 @@ function preferredLocale(request: NextRequest) {
   }
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // El panel de administración va sin prefijo de idioma y exige sesión.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminSession(request);
+
   if (locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`))) return;
   request.nextUrl.pathname = `/${preferredLocale(request)}${pathname}`;
   return NextResponse.redirect(request.nextUrl);
 }
 
 export const config = {
-  // Sin prefijo de idioma: recursos internos, API, panel /admin y archivos con extensión.
-  matcher: ["/((?!_next|api|admin|.*\\..*).*)"],
+  // Sin proxy: recursos internos, API y archivos con extensión (imágenes, iconos, etc.).
+  matcher: ["/((?!_next|api|.*\\..*).*)"],
 };

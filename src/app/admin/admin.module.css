@@ -1,0 +1,55 @@
+/* Panel de administración: pantalla de trabajo, sobria y legible. */
+.loginPage { min-height: 100svh; display: grid; place-items: center; padding: 24px var(--gutter); background: var(--space); }
+.loginCard { width: min(420px, 100%); background: var(--deep-2); border-radius: 10px; padding: 32px; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.8); }
+.loginCard h1 { font-size: 1.6rem; }
+.loginCard > p { margin: 4px 0 24px; color: var(--paper-dim); }
+
+.form { display: grid; gap: 16px; }
+.form label, .grid label { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--paper-dim); }
+
+.form input, .form select, .grid input, .grid select {
+  font: inherit; color: var(--paper); background: var(--deep); border: 1.5px solid rgba(243, 239, 228, 0.22);
+  border-radius: 8px; padding: 11px 12px; min-height: 44px; width: 100%;
+}
+.grid input[type="color"] { padding: 4px; cursor: pointer; }
+.form input:focus-visible, .form select:focus-visible, .grid input:focus-visible, .grid select:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
+.error { color: #ff8f86; font-weight: 600; font-size: 0.9rem; }
+.ok { color: #6fe3a8; font-weight: 600; font-size: 0.9rem; }
+.hint { color: var(--paper-dim); max-width: 70ch; margin: 8px 0 24px; }
+.loading { padding: 40px var(--gutter); color: var(--paper-dim); }
+
+.shell { min-height: 100svh; display: grid; grid-template-columns: 240px minmax(0, 1fr); background: var(--space); }
+.side { position: sticky; top: 0; align-self: start; height: 100svh; display: flex; flex-direction: column; gap: 24px; padding: 24px 20px; background: var(--deep); border-right: 1px solid rgba(243, 239, 228, 0.12); }
+.brand { font-weight: 800; font-size: 1.05rem; text-decoration: none; }
+.side nav { display: grid; gap: 4px; }
+.side nav a { padding: 10px 12px; border-radius: 8px; text-decoration: none; font-weight: 600; color: var(--paper-dim); }
+.side nav a:hover { background: rgba(243, 239, 228, 0.08); color: var(--paper); }
+.user { margin-top: auto; display: grid; gap: 4px; font-size: 0.85rem; word-break: break-word; }
+.user small { color: var(--paper-dim); }
+.user button { margin-top: 8px; min-height: 40px; border: 1.5px solid rgba(243, 239, 228, 0.3); background: none; color: var(--paper); border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; }
+.user button:hover { background: var(--paper); color: var(--deep); }
+
+.main { padding: 32px clamp(16px, 4vw, 48px) 64px; max-width: 1100px; }
+.main h1 { font-size: 2rem; margin-bottom: 4px; }
+.main h2 { font-size: 1.2rem; margin: 28px 0 10px; }
+.stats { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
+.stats div { background: var(--deep-2); border-radius: 10px; padding: 18px 22px; min-width: 200px; }
+.stats b { display: block; font-size: 2.2rem; font-weight: 800; }
+.stats span { color: var(--paper-dim); font-size: 0.9rem; }
+.list { padding-left: 1.2rem; display: grid; gap: 8px; max-width: 70ch; }
+.list a, .link { color: var(--sun); font-weight: 700; }
+
+.cards { display: grid; gap: 20px; }
+.card { background: var(--deep-2); border-radius: 12px; padding: 22px; display: grid; gap: 18px; }
+.card header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.card header h2 { margin: 0; font-size: 1.25rem; }
+.card header small { color: var(--paper-dim); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.card footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; }
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; }
+  .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .user { margin-top: 0; margin-left: auto; text-align: right; }
+  .grid { grid-template-columns: 1fr; }
+}

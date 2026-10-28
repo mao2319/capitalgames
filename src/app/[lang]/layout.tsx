@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import { lang } from "next/root-params";
 import "../globals.css";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary, getDictionaryFor } from "@/i18n/dictionaries";
+import { inter } from "@/lib/fonts";
 import { SITE } from "@/lib/site";
-
-const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-inter", display: "swap" });
 
 export function generateStaticParams() {
   return locales.map((l) => ({ lang: l }));
@@ -38,7 +36,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await lang();
-  if (!hasLocale(locale)) return null;
+  if (!locale || !hasLocale(locale)) return null;
   const t = await getDictionary();
 
   return (

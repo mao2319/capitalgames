@@ -1,3 +1,4 @@
+import type { Product } from "@/content/catalog";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { whatsappUrl } from "@/lib/site";
@@ -5,7 +6,7 @@ import { HeroStage } from "./HeroStage";
 import { Sky } from "./Sky";
 import styles from "./hero.module.css";
 
-export function Hero({ locale, t }: { locale: Locale; t: Dictionary }) {
+export function Hero({ locale, t, products }: { locale: Locale; t: Dictionary; products: readonly Product[] }) {
   return (
     <section className={styles.hero} id="inicio" aria-labelledby="titulo">
       <Sky />
@@ -22,7 +23,7 @@ export function Hero({ locale, t }: { locale: Locale; t: Dictionary }) {
             <a className="btn btn-line" href="#productos">{t.cta.products}</a>
           </div>
         </div>
-        <HeroStage locale={locale} labels={t.hero} />
+        <HeroStage locale={locale} labels={t.hero} products={products} />
       </div>
     </section>
   );

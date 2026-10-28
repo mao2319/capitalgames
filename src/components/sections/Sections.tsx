@@ -1,4 +1,4 @@
-import { PLATFORM_DETAIL, PLATFORM_ROWS, PRODUCTS, SERVICE_COLORS, STEP_COLORS } from "@/content/catalog";
+import { PLATFORM_DETAIL, PLATFORM_ROWS, SERVICE_COLORS, STEP_COLORS, type Product } from "@/content/catalog";
 import type { CSSProperties } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -6,6 +6,7 @@ import { SITE, whatsappUrl } from "@/lib/site";
 import styles from "./sections.module.css";
 
 type Props = { locale: Locale; t: Dictionary };
+type Listed = Product & { published: boolean };
 type CSSVars = CSSProperties & { "--c"?: string };
 const color = (c: string): CSSVars => ({ "--c": c });
 
@@ -35,31 +36,38 @@ export function Services({ t }: Pick<Props, "t">) {
   );
 }
 
-export function Platform({ locale, t }: Props) {
-  const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
+export function Platform({ locale, t, products }: Props & { products: readonly Listed[] }) {
+  const byId = Object.fromEntries(products.map((p) => [p.id, p]));
   return (
     <section className={styles.platform} id="productos" aria-labelledby="plataforma-t">
       <div className={styles.platformWrap}>
         <h2 id="plataforma-t" className="rv">{t.platform.title}</h2>
         <p className={`${styles.platformLead} rv`}>{t.platform.lead}</p>
         <div className={styles.cats}>
-          {PLATFORM_ROWS.map((row) => (
+          {PLATFORM_ROWS.map((row) => {
+            const visible = row.ids.map((id) => byId[id]).filter((p) => p && p.published);
+            if (!visible.length) return null;
+            return (
             <div key={row.group} className={`${styles.catRow} rv`}>
               <h3>{t.platform[row.group]}</h3>
               <div>
-                {row.ids.map((id) => {
-                  const p = byId[id];
+                {visible.map((p) => {
+                  const id = p.id;
+                  // Enlace editable en /admin; sin enlace, el botón abre WhatsApp con el producto ya escrito.
+                  const link = p.url ?? whatsappUrl(`${locale === "es" ? "Hola, quiero información de" : "Hi, I'd like to know more about"} ${p.name}`);
                   return (
                     <a
                       key={id}
                       className={styles.prod}
                       style={color(p.color)}
-                      href={whatsappUrl(`${locale === "es" ? "Hola, quiero información de" : "Hi, I'd like to know more about"} ${p.name}`)}
+                      href={link}
+                      target="_blank"
+                      rel="noopener noreferrer"
                     >
                       <span className={styles.key} aria-hidden="true">{p.key}</span>
                       <span>
                         <b>{p.name}</b>
-                        <span className={styles.desc}>{PLATFORM_DETAIL[id][locale]}</span>
+                        <span className={styles.desc}>{PLATFORM_DETAIL[id]?.[locale] ?? p.tagline[locale]}</span>
                       </span>
                       <span className={styles.go} aria-hidden="true">→</span>
                     </a>
@@ -67,14 +75,15 @@ export function Platform({ locale, t }: Props) {
                 })}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
   );
 }
 
-export function Game({ t }: Pick<Props, "t">) {
+export function Game({ t, product }: Pick<Props, "t"> & { product: Listed }) {
   return (
     <section className={styles.game} id="juego" aria-labelledby="juego-t">
       <div className={styles.gameWrap}>
@@ -84,7 +93,12 @@ export function Game({ t }: Pick<Props, "t">) {
         <div className="rv">
           <h2 id="juego-t">{t.game.title} <em>{t.game.titleAccent}</em></h2>
           <p>{t.game.text}</p>
-          <a className="btn btn-sun" href="#contacto">{t.game.cta}</a>
+          {/* El enlace se edita en /admin (Productos > Patria Milagro Game). */}
+          {product.url ? (
+            <a className="btn btn-sun" href={product.url} target="_blank" rel="noopener noreferrer">{t.game.cta}</a>
+          ) : (
+            <a className="btn btn-sun" href="#contacto">{t.game.cta}</a>
+          )}
         </div>
       </div>
     </section>
