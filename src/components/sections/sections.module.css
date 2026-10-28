@@ -45,7 +45,7 @@
 .process { background: var(--paper); color: var(--deep); padding: clamp(72px, 10vw, 130px) var(--gutter); }
 .processWrap { max-width: 1180px; margin: 0 auto; }
 .process h2 { font-size: clamp(1.8rem, 4vw, 3.2rem); max-width: 18ch; }
-.track { position: relative; margin-top: clamp(40px, 6vw, 72px); display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 4vw, 56px); }
+.track { position: relative; margin-top: clamp(40px, 6vw, 72px); display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: clamp(20px, 4vw, 56px); }
 .track::before { content: ""; position: absolute; left: 0; right: 0; top: 19px; border-top: 2px dashed var(--deep); opacity: 0.4; }
 .step { position: relative; padding-top: 56px; }
 .step::before { content: attr(data-n); position: absolute; top: 0; left: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: var(--deep); font-weight: 800; display: grid; place-items: center; }

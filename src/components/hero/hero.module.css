@@ -35,7 +35,7 @@
 .caption span { color: var(--paper-dim); }
 
 /* Control de videojuegos */
-.pad { position: relative; z-index: 3; max-width: 440px; margin: -26px auto 0; }
+.pad { position: relative; z-index: 3; max-width: 440px; margin: 0 auto; }
 .pad svg { width: 100%; height: auto; display: block; overflow: visible; }
 .gb { cursor: pointer; outline: none; }
 .face { transition: transform 0.12s var(--ease); }

@@ -170,7 +170,7 @@
 .previewImg { -webkit-user-drag: none; user-select: none; pointer-events: none; }
 .fitBar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .fitBar .btnGhost { padding: 0 14px; min-width: 44px; min-height: 44px; }
-.padPreview { display: grid; gap: 4px; padding: 36px 12px 12px; border-radius: 14px; background: #070a1f; border: 1px solid var(--line, rgba(255,255,255,.12)); }
+.padPreview { display: grid; gap: 4px; padding: 12px; border-radius: 14px; background: #070a1f; border: 1px solid var(--line, rgba(255,255,255,.12)); }
 .padPreview > :first-child { width: 100%; }
 .zoomRange { flex: 1 1 120px; min-width: 100px; height: 44px; accent-color: var(--sun); cursor: pointer; }
 .zoomValue { min-width: 3.2em; text-align: right; font-weight: 700; font-size: 0.85rem; color: var(--paper-dim); }

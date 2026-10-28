@@ -141,7 +141,7 @@ export function Process({ locale, t, raw }: Props) {
     <section className={styles.process} id="proceso" aria-labelledby="proceso-t">
       <div className={styles.processWrap}>
         <h2 id="proceso-t" className="rv">{loc(raw, "process", "title", locale, t.process.title)}</h2>
-        <div className={styles.track} style={{ gridTemplateColumns: `repeat(${Math.min(steps.length, 4)}, minmax(0, 1fr))` }}>
+        <div className={styles.track} style={{ "--cols": Math.min(steps.length, 4) } as CSSProperties}>
           {steps.map((s, i) => (
             <div key={`${i}-${s.title}`} className={`${styles.step} rv`} data-n={i + 1} style={color(STEP_COLORS[i % STEP_COLORS.length])}>
               <h3>{s.title}</h3>
