@@ -1,0 +1,71 @@
+:root {
+  --deep: #070a1f;
+  --deep-2: #0e1233;
+  --space: #050716;
+  --paper: #f3efe4;
+  --paper-dim: #c9cee6;
+  --sun: #19b5ff;
+  --sun-2: #0070d1;
+  --red: #e5352b;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --gutter: clamp(16px, 4vw, 56px);
+  --font-display: var(--font-inter), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--sun) var(--deep);
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--space);
+  color: var(--paper);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+a { color: inherit; }
+::selection { background: var(--sun); color: var(--deep); }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 2px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 14px 22px;
+  border-radius: 99px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.25s var(--ease), background 0.2s, color 0.2s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-sun { background: var(--sun); color: var(--deep); }
+.btn-sun:hover { background: #fff; }
+.btn-line { border: 2px solid var(--paper); }
+.btn-line:hover { background: var(--paper); color: var(--deep); }
+
+.skip { position: absolute; left: -999px; top: 8px; z-index: 100; padding: 8px 12px; background: var(--sun); color: var(--deep); }
+.skip:focus { left: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Entrada suave al hacer scroll (la activa RevealInit; sin JS todo se ve) */
+.reveal-on .rv:not(.in) { opacity: 0; transform: translateY(22px); }
+.reveal-on .rv { transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }

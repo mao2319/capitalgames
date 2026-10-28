@@ -1,0 +1,59 @@
+# Base de datos (Supabase)
+
+Migraciones en `migrations/`, en orden:
+
+| Archivo | Contenido |
+| --- | --- |
+| `0001_schema.sql` | Tablas, tipos, funciones `is_staff()` / `is_admin()` y trigger de `updated_at`. |
+| `0002_rls.sql` | Reglas de seguridad a nivel de fila. |
+| `0003_storage.sql` | Bucket público `media` y sus reglas. |
+| `0004_seed_content.sql` | Categorías, 6 servicios, 5 productos, el juego, ajustes y SEO del home. |
+
+## Quién puede qué
+
+| | Visitante (anon) | Usuario sin rol | Editor | Admin |
+| --- | --- | --- | --- | --- |
+| Contenido publicado | leer | leer | leer | leer |
+| Borradores | no | no | leer y escribir | leer y escribir |
+| Leads (mensajes del formulario) | no | no | leer y editar | leer, editar y borrar |
+| Ajustes del sitio | leer | leer | leer | leer y escribir |
+| Perfiles y roles | no | solo el propio | leer | gestionar |
+
+Los leads los inserta el servidor con la `service role` (el formulario de contacto, fase 6). Esa clave **nunca** va al navegador.
+
+## Aplicarlas
+
+Opción A, con la CLI de Supabase:
+
+```bash
+npx supabase login
+npx supabase link --project-ref <ref-del-proyecto>
+npx supabase db push
+```
+
+Opción B, a mano: abre *SQL Editor* en el panel de Supabase y pega cada archivo, en orden.
+
+## Primer administrador
+
+1. En *Authentication > Providers > Email* **desactiva "Allow new users to sign up"**. Los usuarios del equipo se crean desde el panel.
+2. En *Authentication > Users* crea tu usuario con correo y contraseña.
+3. En el *SQL Editor* dale el rol de admin:
+
+```sql
+insert into public.profiles (id, email, role)
+select id, email, 'admin' from auth.users where email = 'tu-correo@ejemplo.com';
+```
+
+Sin fila en `profiles`, el usuario no tiene ningún permiso de escritura.
+
+## Pruebas
+
+```bash
+npm run db:test
+```
+
+Levanta un Postgres en memoria, aplica las migraciones y comprueba las reglas de seguridad (qué ve y qué no puede hacer cada tipo de usuario). Corre también en CI.
+
+## Tipos de TypeScript
+
+Con el proyecto creado: `SUPABASE_PROJECT_ID=<ref> npm run db:types` genera `src/lib/supabase/database.types.ts`.

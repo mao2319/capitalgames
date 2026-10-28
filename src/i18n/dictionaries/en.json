@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "title": "Capital Games Colombia",
+    "description": "A studio in Bogotá that builds games and custom software, with ready-to-use 365 products for your business."
+  },
+  "nav": {
+    "services": "Services",
+    "products": "Products",
+    "game": "Game",
+    "contact": "Contact",
+    "menu": "Menu",
+    "close": "Close menu",
+    "language": "Language",
+    "skip": "Skip to content"
+  },
+  "hero": {
+    "line1": "We make games.",
+    "line2": "And software that keeps your business in orbit.",
+    "text": "A studio in Bogotá, Colombia. We build games and custom software, and we have five ready-to-use products to sell, deliver and quote.",
+    "sample": "Sample view · real screenshot pending",
+    "padLabel": "Controller to pick a product",
+    "padHint": "Use the buttons or the arrow keys.",
+    "prev": "Previous product",
+    "next": "Next product"
+  },
+  "cta": {
+    "whatsapp": "Message us on WhatsApp",
+    "products": "See the products"
+  },
+  "services": {
+    "title": "What we build",
+    "lead": "Three routes out of Bogotá: games, custom software and mobile apps.",
+    "groups": [
+      {
+        "title": "Games & entertainment",
+        "text": "Where we started. We design and program our own games and games for other brands.",
+        "items": ["Game development", "Games & entertainment", "Games for companies"]
+      },
+      {
+        "title": "Custom software",
+        "text": "Systems built around the way your business works, not the other way round.",
+        "items": ["Custom software"]
+      },
+      {
+        "title": "Mobile apps",
+        "text": "Native apps for both ecosystems.",
+        "items": ["Apps for Apple devices", "Apps for Android devices"]
+      }
+    ]
+  },
+  "platform": {
+    "title": "Platform 365",
+    "lead": "Ready-to-use software to sell, deliver, charge and quote.",
+    "commerce": "Commerce",
+    "management": "Management",
+    "insurance": "Insurance"
+  },
+  "game": {
+    "title": "Patria Milagro",
+    "titleAccent": "Game",
+    "text": "Our own game. Proof that we can build what we sell to others.",
+    "cta": "Tell me more",
+    "shotTitle": "Space for the game",
+    "shotText": "Screenshots and the trailer for Patria Milagro Game go here. Pending delivery."
+  },
+  "process": {
+    "title": "From idea to launch in three steps",
+    "steps": [
+      { "title": "We talk", "text": "Tell us what you need over WhatsApp or email." },
+      { "title": "We design", "text": "We define scope, screens and a proposal with you." },
+      { "title": "We build", "text": "We develop, test and publish." }
+    ]
+  },
+  "contact": {
+    "title": "Let's talk from Bogotá",
+    "where": "Bogotá DC, Colombia",
+    "email": "Email"
+  },
+  "footer": {
+    "rights": "Capital Games Colombia",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "location": "Bogotá DC, Colombia"
+  }
+}

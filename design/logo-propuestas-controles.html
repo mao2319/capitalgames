@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capital Games: logos de control clásico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#070A1F;--paper:#F3EFE4;--neon:#19B5FF;--red:#E5352B}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--deep);padding:0 16px 64px}
+header,.prop{max-width:1100px;margin:0 auto}
+header{padding:48px 0 24px}
+h1{font-weight:800;font-size:clamp(1.8rem,5vw,3.2rem);line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+header p{max-width:62ch;margin-top:16px;line-height:1.55}
+.prop{padding:40px 0;border-top:2px solid var(--deep)}
+.prop h2{font-weight:800;font-size:1.4rem;letter-spacing:-.02em}
+.prop>p{max-width:66ch;margin:8px 0 24px;line-height:1.55}
+.grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.tile{border-radius:6px;display:flex;align-items:center;justify-content:center;min-height:200px;padding:24px;
+  --ink:var(--paper);--pan:var(--deep);--r:var(--red);--b:var(--neon)}
+.t-deep{background:var(--deep)}
+.t-paper{background:#fff;outline:1px solid #d8d3c4;--ink:var(--deep);--pan:#fff}
+.t-neon{background:var(--neon);--ink:var(--deep);--pan:var(--neon);--b:var(--paper)}
+.lock{display:flex;align-items:center;gap:18px;color:var(--ink)}
+.lock svg{width:110px;height:auto;flex:none}
+.lock svg.sq{width:84px}
+.word{font-weight:800;font-size:1.5rem;line-height:1;letter-spacing:-.02em}
+.word small{display:block;margin-top:8px;font-weight:600;font-size:.7rem;letter-spacing:.3em}
+.sizes{display:flex;align-items:center;gap:20px;flex-wrap:wrap;--ink:var(--paper);--pan:var(--deep);--r:var(--red);--b:var(--neon)}
+.fav{border-radius:8px;background:var(--deep);padding:4px;display:inline-flex}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.tile{min-height:150px}.word{font-size:1.2rem}.lock svg{width:84px}.lock svg.sq{width:64px}}
+</style>
+</head>
+<body>
+
+<!-- símbolos compartidos: los colores salen de variables CSS de cada tarjeta -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- A: control tipo NES -->
+    <symbol id="nes" viewBox="0 0 160 100">
+      <rect x="8" y="20" width="144" height="60" rx="9" fill="var(--ink)"/>
+      <rect x="17" y="29" width="126" height="42" rx="5" fill="var(--pan)"/>
+      <rect x="29" y="44" width="28" height="12" rx="2.5" fill="var(--ink)"/>
+      <rect x="37" y="36" width="12" height="28" rx="2.5" fill="var(--ink)"/>
+      <rect x="68" y="55" width="14" height="5" rx="2.5" fill="var(--ink)" opacity=".55"/>
+      <rect x="88" y="55" width="14" height="5" rx="2.5" fill="var(--ink)" opacity=".55"/>
+      <circle cx="114" cy="53" r="8" fill="var(--r)"/>
+      <circle cx="133" cy="53" r="8" fill="var(--b)"/>
+    </symbol>
+    <!-- B: control moderno-clásico -->
+    <symbol id="pad" viewBox="0 0 160 100">
+      <path d="M40 22H120C146 22 156 44 152 66C149 84 138 92 128 84C120 78 117 70 108 70H52C43 70 40 78 32 84C22 92 11 84 8 66C4 44 14 22 40 22Z" fill="var(--ink)"/>
+      <rect x="29" y="43" width="18" height="8" rx="2" fill="var(--pan)"/>
+      <rect x="34" y="38" width="8" height="18" rx="2" fill="var(--pan)"/>
+      <circle cx="122" cy="37" r="4.6" fill="var(--b)"/>
+      <circle cx="132" cy="47" r="4.6" fill="var(--r)"/>
+      <circle cx="122" cy="57" r="4.6" fill="var(--pan)"/>
+      <circle cx="112" cy="47" r="4.6" fill="var(--pan)"/>
+      <circle cx="62" cy="58" r="7" fill="var(--pan)"/>
+      <circle cx="98" cy="58" r="7" fill="var(--pan)"/>
+      <circle cx="80" cy="40" r="3.6" fill="var(--b)"/>
+    </symbol>
+    <!-- C: joystick arcade con planeta -->
+    <symbol id="joy" viewBox="0 0 120 120">
+      <rect x="16" y="80" width="88" height="28" rx="9" fill="var(--ink)"/>
+      <circle cx="34" cy="94" r="6" fill="var(--b)"/>
+      <circle cx="86" cy="94" r="6" fill="var(--r)"/>
+      <rect x="56" y="40" width="8" height="42" rx="3" fill="var(--ink)"/>
+      <path d="M34 32A26 7 0 0 1 86 32" transform="rotate(-18 60 32)" fill="none" stroke="var(--b)" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="60" cy="32" r="19" fill="var(--r)"/>
+      <circle cx="53" cy="25" r="5" fill="#fff" opacity=".35"/>
+      <path d="M34 32A26 7 0 0 0 86 32" transform="rotate(-18 60 32)" fill="none" stroke="var(--b)" stroke-width="4.5" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <h1>Capital Games: tres logos inspirados en un control clásico</h1>
+  <p>Cambian el sol por la idea de juego, sin perder el espacio: los botones usan el rojo y el azul neón de la página. Cada uno se ve sobre fondo oscuro, claro y azul. Elige uno o mezcla elementos.</p>
+</header>
+
+<section class="prop">
+  <h2>A. Control NES</h2>
+  <p>El mando de los 80: cruceta, Select, Start y dos botones, uno rojo y uno azul neón. Es el más reconocible al instante como "videojuego clásico".</p>
+  <div class="grid">
+    <div class="tile t-deep"><div class="lock"><svg viewBox="0 0 160 100"><use href="#nes"/></svg><div class="word">CAPITAL GAMES<small>COLOMBIA</small></div></div></div>
+    <div class="tile t-paper"><div class="lock"><svg viewBox="0 0 160 100"><use href="#nes"/></svg></div></div>
+    <div class="tile t-neon"><div class="lock"><svg viewBox="0 0 160 100"><use href="#nes"/></svg></div></div>
+  </div>
+</section>
+
+<section class="prop">
+  <h2>B. Gamepad</h2>
+  <p>La silueta de un control de consola con agarres, cruceta, cuatro botones y dos palancas. Es el más cercano a la pieza que ya usamos en el home. Funciona bien como ícono de perfil.</p>
+  <div class="grid">
+    <div class="tile t-deep"><div class="lock"><svg viewBox="0 0 160 100"><use href="#pad"/></svg><div class="word">CAPITAL GAMES<small>COLOMBIA</small></div></div></div>
+    <div class="tile t-paper"><div class="lock"><svg viewBox="0 0 160 100"><use href="#pad"/></svg></div></div>
+    <div class="tile t-neon"><div class="lock"><svg viewBox="0 0 160 100"><use href="#pad"/></svg></div></div>
+  </div>
+</section>
+
+<section class="prop">
+  <h2>C. Joystick con planeta</h2>
+  <p>Una palanca arcade cuya bola es un planeta rojo con anillo azul neón. Es la que mantiene la historia del espacio y la de los juegos. Es la más original; la menos "control de mano".</p>
+  <div class="grid">
+    <div class="tile t-deep"><div class="lock"><svg class="sq" viewBox="0 0 120 120"><use href="#joy"/></svg><div class="word">CAPITAL GAMES<small>COLOMBIA</small></div></div></div>
+    <div class="tile t-paper"><div class="lock"><svg class="sq" viewBox="0 0 120 120"><use href="#joy"/></svg></div></div>
+    <div class="tile t-neon"><div class="lock"><svg class="sq" viewBox="0 0 120 120"><use href="#joy"/></svg></div></div>
+  </div>
+</section>
+
+<section class="prop">
+  <h2>Prueba de tamaño pequeño</h2>
+  <p>Así se ven como favicon y como ícono de perfil en Instagram y TikTok.</p>
+  <div class="sizes">
+    <span class="fav"><svg width="16" height="10" viewBox="0 0 160 100"><use href="#nes"/></svg></span>
+    <span class="fav"><svg width="32" height="20" viewBox="0 0 160 100"><use href="#nes"/></svg></span>
+    <span class="fav"><svg width="16" height="10" viewBox="0 0 160 100"><use href="#pad"/></svg></span>
+    <span class="fav"><svg width="32" height="20" viewBox="0 0 160 100"><use href="#pad"/></svg></span>
+    <span class="fav"><svg width="16" height="16" viewBox="0 0 120 120"><use href="#joy"/></svg></span>
+    <span class="fav"><svg width="32" height="32" viewBox="0 0 120 120"><use href="#joy"/></svg></span>
+    <span class="fav" style="border-radius:50%;padding:12px"><svg width="64" height="40" viewBox="0 0 160 100"><use href="#pad"/></svg></span>
+    <span class="fav" style="border-radius:50%;padding:12px"><svg width="56" height="56" viewBox="0 0 120 120"><use href="#joy"/></svg></span>
+  </div>
+</section>
+</body>
+</html>

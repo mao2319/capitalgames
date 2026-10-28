@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "title": "Capital Games Colombia",
+    "description": "Estudio de Bogotá que desarrolla juegos y software a la medida, con productos 365 listos para tu negocio."
+  },
+  "nav": {
+    "services": "Servicios",
+    "products": "Productos",
+    "game": "Juego",
+    "contact": "Contacto",
+    "menu": "Menú",
+    "close": "Cerrar menú",
+    "language": "Idioma",
+    "skip": "Saltar al contenido"
+  },
+  "hero": {
+    "line1": "Hacemos juegos.",
+    "line2": "Y software que mantiene tu negocio en órbita.",
+    "text": "Estudio de Bogotá, Colombia. Desarrollamos juegos y software a la medida, y tenemos cinco productos listos para vender, entregar y cotizar.",
+    "sample": "Vista de ejemplo · captura real pendiente",
+    "padLabel": "Control para elegir producto",
+    "padHint": "Usa los botones o las flechas del teclado.",
+    "prev": "Producto anterior",
+    "next": "Producto siguiente"
+  },
+  "cta": {
+    "whatsapp": "Escríbenos por WhatsApp",
+    "products": "Ver los productos"
+  },
+  "services": {
+    "title": "Lo que construimos",
+    "lead": "Tres rutas desde Bogotá: juegos, software a la medida y aplicaciones móviles.",
+    "groups": [
+      {
+        "title": "Juegos y entretenimiento",
+        "text": "Nuestro punto de partida. Diseñamos y programamos juegos propios y para otras marcas.",
+        "items": ["Desarrollo de juegos", "Juegos y entretenimiento", "Juegos para empresas"]
+      },
+      {
+        "title": "Software a la medida",
+        "text": "Sistemas construidos alrededor de la forma en que trabaja tu negocio, no al revés.",
+        "items": ["Software a la medida"]
+      },
+      {
+        "title": "Aplicaciones móviles",
+        "text": "Apps nativas para los dos ecosistemas.",
+        "items": ["Aplicaciones para dispositivos Apple", "Aplicaciones para dispositivos Android"]
+      }
+    ]
+  },
+  "platform": {
+    "title": "Plataforma 365",
+    "lead": "Software listo para usar, para vender, entregar, cobrar y cotizar.",
+    "commerce": "Comercio",
+    "management": "Gestión",
+    "insurance": "Seguros"
+  },
+  "game": {
+    "title": "Patria Milagro",
+    "titleAccent": "Game",
+    "text": "Nuestro juego propio. Es la prueba de que sabemos hacer lo que le vendemos a otros.",
+    "cta": "Quiero saber más",
+    "shotTitle": "Espacio para el juego",
+    "shotText": "Aquí van las capturas y el tráiler de Patria Milagro Game. Pendiente de entregar."
+  },
+  "process": {
+    "title": "De tu idea al lanzamiento, en tres pasos",
+    "steps": [
+      { "title": "Hablamos", "text": "Nos cuentas qué necesitas por WhatsApp o correo." },
+      { "title": "Diseñamos", "text": "Definimos alcance, pantallas y propuesta contigo." },
+      { "title": "Construimos", "text": "Desarrollamos, probamos y publicamos." }
+    ]
+  },
+  "contact": {
+    "title": "Hablemos desde Bogotá",
+    "where": "Bogotá DC, Colombia",
+    "email": "Correo"
+  },
+  "footer": {
+    "rights": "Capital Games Colombia",
+    "privacy": "Privacidad",
+    "terms": "Términos",
+    "location": "Bogotá DC, Colombia"
+  }
+}

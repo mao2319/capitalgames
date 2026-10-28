@@ -1,0 +1,56 @@
+.bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px var(--gutter);
+  transition: background 0.3s var(--ease);
+}
+.solid { background: rgba(7, 10, 31, 0.92); }
+
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1rem; line-height: 1; letter-spacing: -0.01em; }
+.brand small { display: block; margin-top: 4px; font-family: var(--font-display); font-weight: 500; font-size: 0.7rem; letter-spacing: 0.3em; }
+
+.nav { display: flex; align-items: center; gap: 28px; }
+.nav > a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 6px 0; background: linear-gradient(var(--sun), var(--sun)) 0 100% / 0 2px no-repeat; transition: background-size 0.3s var(--ease); }
+.nav > a:hover { background-size: 100% 2px; }
+
+.lang { display: inline-flex; border: 1.5px solid currentColor; border-radius: 99px; overflow: hidden; }
+.lang a { padding: 5px 11px; font-weight: 700; font-size: 0.8rem; text-decoration: none; }
+.lang a[aria-current="true"] { background: var(--paper); color: var(--deep); }
+
+.burger { display: none; position: relative; width: 44px; height: 44px; background: none; border: 0; cursor: pointer; color: var(--paper); }
+.burger span { position: absolute; left: 10px; right: 10px; height: 2.5px; background: currentColor; border-radius: 2px; transition: transform 0.3s var(--ease), opacity 0.2s; }
+.burger span:nth-child(1) { top: 15px; }
+.burger span:nth-child(2) { top: 21px; }
+.burger span:nth-child(3) { top: 27px; }
+.burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+.sheet { display: none; }
+
+@media (max-width: 860px) {
+  .nav { display: none; }
+  .burger { display: block; }
+  .sheet {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 90px var(--gutter) 40px;
+    background: var(--deep);
+    transform: translateY(-100%);
+    visibility: hidden;
+    transition: transform 0.5s var(--ease), visibility 0s 0.5s;
+  }
+  .sheet.open { transform: none; visibility: visible; transition: transform 0.5s var(--ease); }
+  .big { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 8vw, 2.6rem); letter-spacing: -0.025em; text-decoration: none; padding: 8px 0; border-bottom: 1px solid rgba(243, 239, 228, 0.14); }
+  .sheet .lang { align-self: flex-start; margin-top: 20px; }
+}
