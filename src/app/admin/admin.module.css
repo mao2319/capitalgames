@@ -84,7 +84,7 @@
 .images { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: start; }
 .imageField { display: grid; gap: 8px; min-width: 0; }
 .imageLabel { font-size: 0.85rem; font-weight: 600; color: var(--paper-dim); }
-.preview { position: relative; width: 100%; max-height: 360px; background: var(--deep); border: 1.5px dashed rgba(243, 239, 228, 0.25); border-radius: 8px; overflow: hidden; display: grid; place-items: center; color: var(--paper-dim); font-size: 0.85rem; }
+.preview { position: relative; width: 100%; background: var(--deep); border: 1.5px dashed rgba(243, 239, 228, 0.25); border-radius: 8px; overflow: hidden; display: grid; place-items: center; color: var(--paper-dim); font-size: 0.85rem; }
 .previewImg { object-fit: cover; }
 .imageActions { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -161,3 +161,16 @@
   .sortList li { padding: 10px; }
   .rowActions button { flex: 1 1 64px; }
 }
+
+/* ---------- encuadre de fotos (mover y zoom) ---------- */
+.preview { background: #0a0e28; }
+.previewAdjust { cursor: grab; touch-action: none; border-style: solid; }
+.previewAdjust:active { cursor: grabbing; }
+.previewAdjust:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.previewImg { -webkit-user-drag: none; user-select: none; pointer-events: none; }
+.fitBar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fitBar .btnGhost { padding: 0 14px; min-width: 44px; min-height: 44px; }
+.padPreview { display: grid; gap: 4px; padding: 36px 12px 12px; border-radius: 14px; background: #070a1f; border: 1px solid var(--line, rgba(255,255,255,.12)); }
+.padPreview > :first-child { width: 100%; }
+.zoomRange { flex: 1 1 120px; min-width: 100px; height: 44px; accent-color: var(--sun); cursor: pointer; }
+.zoomValue { min-width: 3.2em; text-align: right; font-weight: 700; font-size: 0.85rem; color: var(--paper-dim); }

@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { SCREEN_TYPES } from "@/content/catalog";
+import { parseFit } from "@/lib/fit";
 import { createProduct, deleteProduct, updateProduct, type FormState } from "../../actions";
 import { ImageField } from "../../ImageField";
 import { slugify } from "../../useAdminForm";
@@ -20,6 +21,8 @@ export type ProductRow = {
   banner_desktop: string | null;
   banner_mobile: string | null;
   banner_url: string | null;
+  banner_desktop_fit: unknown;
+  banner_mobile_fit: unknown;
   status: "draft" | "published";
   sort_order: number;
 };
@@ -144,10 +147,12 @@ export function ProductForm(props: Props) {
         <div className={styles.images} key={state.nonce ?? 0}>
           <ImageField
             name="banner_desktop" label="Banner de escritorio" prefix={`products/${folder}`} ratio="16 / 10"
+            fitName="banner_desktop_fit" initialFit={parseFit(p?.banner_desktop_fit)}
             initial={p?.banner_desktop ?? null} hint="Se ve en la pantalla del portátil. Recomendado 1600 × 1000 px (16:10). PNG, JPG, WebP o AVIF, máx. 5 MB."
           />
           <ImageField
-            name="banner_mobile" label="Banner móvil" prefix={`products/${folder}`} ratio="9 / 18"
+            name="banner_mobile" label="Banner móvil" prefix={`products/${folder}`} ratio="9 / 18" maxWidth={260}
+            fitName="banner_mobile_fit" initialFit={parseFit(p?.banner_mobile_fit)}
             initial={p?.banner_mobile ?? null} hint="Se ve en la pantalla del teléfono. Recomendado 540 × 1080 px (9:18). PNG, JPG, WebP o AVIF, máx. 5 MB."
           />
         </div>

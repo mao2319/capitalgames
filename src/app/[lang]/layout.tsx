@@ -9,7 +9,7 @@ import { inter } from "@/lib/fonts";
 import { SECTION_ANCHORS, type SectionId } from "@/content/editable";
 import { getClients } from "@/lib/clients";
 import { featuredGame, getHomeData } from "@/lib/products";
-import { getSiteSettings, layoutOf, loc, resolveSocial } from "@/lib/settings";
+import { getSiteSettings, layoutOf, loc, socialsOf } from "@/lib/settings";
 import { SITE } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -65,7 +65,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <Footer
           rights={loc(settings, "footer", "rights", locale, t.footer.rights)}
           location={loc(settings, "footer", "location", locale, t.footer.location)}
-          social={resolveSocial(settings)}
+          social={socialsOf(settings)}
           gameEnabled={settings.footer?.game_enabled !== false}
           game={{ ...t.footer.game, hint: loc(settings, "footer", "game_hint", locale, t.footer.game.hint) }}
         />

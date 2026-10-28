@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { SECTION_IDS, type SectionId, type Step } from "@/content/editable";
+import { SECTION_IDS, type SectionId, type SocialItem, type Step } from "@/content/editable";
 import type { Locale } from "@/i18n/config";
 import { SITE } from "@/lib/site";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -69,7 +69,7 @@ export function stepsOf(raw: Raw, locale: Locale, fallback: { title: string; tex
   return fallback;
 }
 
-export type ResolvedSocial = { instagram: { url: string; handle: string }; tiktok: { url: string; handle: string } };
+export type SocialLink = { name: string; url: string; handle: string };
 
 /** "@usuario" a partir de la dirección del perfil (…/usuario o …/@usuario). */
 const handleOf = (url: string, fallback: string) => {
@@ -77,11 +77,21 @@ const handleOf = (url: string, fallback: string) => {
   return last ? (last.startsWith("@") ? last : `@${last}`) : fallback;
 };
 
-export function resolveSocial(raw: Raw): ResolvedSocial {
-  const instagram = plain(raw, "social", "instagram", SITE.instagram);
-  const tiktok = plain(raw, "social", "tiktok", SITE.tiktok);
-  return {
-    instagram: { url: instagram, handle: handleOf(instagram, SITE.handle) },
-    tiktok: { url: tiktok, handle: handleOf(tiktok, SITE.handle) },
-  };
+/**
+ * Redes sociales para el pie y la sección de contacto: la lista de /admin > Redes sociales o, si nunca se
+ * guardó una, Instagram y TikTok por defecto. Se descartan las entradas sin nombre o con una dirección que no sea https.
+ */
+export function socialsOf(raw: Raw): SocialLink[] {
+  const saved = raw.social?.items;
+  // Una lista guardada (aunque esté vacía) manda: así se pueden quitar todas las redes.
+  if (Array.isArray(saved)) {
+    return (saved as Partial<SocialItem>[])
+      .map((i) => ({ name: asText(i?.name), url: asText(i?.url) }))
+      .filter((i) => i.name && /^https?:\/\//i.test(i.url))
+      .map((i) => ({ ...i, handle: handleOf(i.url, i.name) }));
+  }
+  return [
+    { name: "Instagram", url: SITE.instagram, handle: handleOf(SITE.instagram, SITE.handle) },
+    { name: "TikTok", url: SITE.tiktok, handle: handleOf(SITE.tiktok, SITE.handle) },
+  ];
 }

@@ -78,7 +78,7 @@ export function ContentForm({ def, values, steps }: { def: EditableSection; valu
             return (
               <div key={f.key} className={styles.wide}>
                 <ImageField name={f.key} label={f.label} hint={f.hint ?? ""} initial={text(values[f.key]) || null}
-                  prefix={`site/${def.key}`} ratio="16 / 10" />
+                  prefix={`site/${def.key}`} ratio="16 / 10" maxWidth={520} />
               </div>
             );
           }

@@ -28,7 +28,7 @@ function Digit({ x, y, ch }: { x: number; y: number; ch: string }) {
 
 type Props = {
   /** Productos del inicio; los botones del control abren los que se asignan en /admin/control. */
-  products: readonly HomeProduct[];
+  products: readonly Pick<HomeProduct, "name" | "color">[];
   slots: PadSlots;
   current: number;
   pressed: number | null;
@@ -44,11 +44,32 @@ const onActivate = (fn: () => void) => (e: KeyboardEvent) => {
 };
 
 export function Controller({ products, slots, current, pressed, led, labels, onPick, onStep }: Props) {
+  /** Gatillo (L o R) en la parte superior del control. */
+  const shoulder = (i: number | undefined, x: number, letter: string) => i === undefined || i >= products.length ? (
+    <g aria-hidden="true" pointerEvents="none" opacity={0.28}>
+      <rect x={x} y={26} width={86} height={16} rx={8} fill="#1a2050" stroke="#3a4180" strokeWidth={1} />
+      <text className={styles.letter} x={x + 43} y={38} textAnchor="middle" style={{ fill: "#7882d0", fontSize: 10 }}>{letter}</text>
+    </g>
+  ) : (
+    <g
+      className={styles.gb} role="button" tabIndex={0} aria-label={products[i].name} aria-pressed={current === i}
+      onClick={() => onPick(i)} onKeyDown={onActivate(() => onPick(i))}
+    >
+      <title>{products[i].name}</title>
+      <rect className={styles.ring} x={x - 4} y={22} width={94} height={24} rx={12} />
+      <g className={`${styles.face} ${pressed === i ? styles.press : ""}`}>
+        <rect x={x} y={28} width={86} height={16} rx={8} fill="#05071a" opacity={0.55} />
+        <rect x={x} y={26} width={86} height={16} rx={8} fill={products[i].color} />
+        <text className={styles.letter} x={x + 43} y={38} textAnchor="middle" style={{ fontSize: 10 }}>{letter}</text>
+      </g>
+    </g>
+  );
+
   const face = (i: number | undefined, x: number, y: number, letter: string) => i === undefined || i >= products.length ? (
     // Botón sin producto asignado: se ve apagado y no es interactivo.
     <g aria-hidden="true" pointerEvents="none" opacity={0.28}>
       <circle cx={x} cy={y} r={14} fill="#1a2050" stroke="#3a4180" strokeWidth={1} />
-      <text className={styles.letter} x={x} y={y + 4.2} textAnchor="middle" style={{ fill: "#7882d0" }}>{letter}</text>
+      <text className={styles.letter} x={x} y={y + 4.2} textAnchor="middle" style={{ fill: "#7882d0", fontSize: letter.length > 1 ? 10 : undefined }}>{letter}</text>
     </g>
   ) : (
     <g
@@ -61,7 +82,7 @@ export function Controller({ products, slots, current, pressed, led, labels, onP
         <circle cx={x} cy={y + 3} r={14} fill="#05071a" opacity={0.55} />
         <circle cx={x} cy={y} r={14} fill={products[i].color} />
         <circle cx={x} cy={y} r={14} fill="none" stroke="#fff" strokeOpacity={0.35} strokeWidth={1} />
-        <text className={styles.letter} x={x} y={y + 4.2} textAnchor="middle">{letter}</text>
+        <text className={styles.letter} x={x} y={y + 4.2} textAnchor="middle" style={letter.length > 1 ? { fontSize: 10 } : undefined}>{letter}</text>
       </g>
     </g>
   );
@@ -74,6 +95,8 @@ export function Controller({ products, slots, current, pressed, led, labels, onP
       <svg viewBox="0 0 440 215">
         <rect x="62" y="26" width="86" height="16" rx="8" fill="#0d1233" stroke="#3a4180" strokeWidth="1.2" />
         <rect x="292" y="26" width="86" height="16" rx="8" fill="#0d1233" stroke="#3a4180" strokeWidth="1.2" />
+        {shoulder(slots.L, 62, "L")}
+        {shoulder(slots.R, 292, "R")}
         <path d="M112 46H328C392 46 424 88 416 140C410 180 382 198 354 182C332 170 322 152 300 152H140C118 152 108 170 86 182C58 198 30 180 24 140C16 88 48 46 112 46Z" fill="#151a45" stroke="#4a529a" strokeWidth="1.6" />
         <path d="M118 52H322" stroke="#fff" strokeOpacity=".08" strokeWidth="3" strokeLinecap="round" />
 
@@ -129,11 +152,15 @@ export function Controller({ products, slots, current, pressed, led, labels, onP
           ))}
         </g>
 
-        {/* Palancas decorativas */}
-        <g pointerEvents="none">
-          <circle cx="170" cy="132" r="12" fill="#0a0e28" stroke="#3a4180" strokeWidth="1.2" /><circle cx="170" cy="132" r="6" fill="#1a2050" />
-          <circle cx="270" cy="132" r="12" fill="#0a0e28" stroke="#3a4180" strokeWidth="1.2" /><circle cx="270" cy="132" r="6" fill="#1a2050" />
-        </g>
+        {/* Palancas: se ven como adorno hasta que se les asigna un producto (L3 y R3) */}
+        {[["L3", 168, slots.L3], ["R3", 272, slots.R3]].map(([letter, x, i]) =>
+          i === undefined ? (
+            <g key={letter as string} pointerEvents="none">
+              <circle cx={x as number} cy="132" r="12" fill="#0a0e28" stroke="#3a4180" strokeWidth="1.2" /><circle cx={x as number} cy="132" r="6" fill="#1a2050" />
+            </g>
+          ) : (
+            <g key={letter as string}>{face(i as number, x as number, 132, letter as string)}</g>
+          ))}
 
         {/* X arriba, Y izquierda, A derecha, B abajo = productos 365 */}
         {face(slots.X, 336, 76, "X")}

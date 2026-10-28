@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { PLATFORM_SLUG, SCREEN_TYPES } from "@/content/catalog";
 import { requireStaff } from "@/lib/admin";
+import { parseFit } from "@/lib/fit";
 import { PRODUCTS_TAG } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
 
@@ -56,6 +57,20 @@ const anyLink = z
   .transform((v) => (v === "" ? null : v))
   .refine((v) => v === null || /^(https?:\/\/|mailto:|tel:|#)[^\s]*$/i.test(v), "El enlace del banner debe empezar por https://, mailto:, tel: o #.");
 
+// Encuadre de un banner: JSON {zoom, x, y}. Vacío = centrado y relleno.
+const fitField = z
+  .string()
+  .max(200)
+  .transform((v, ctx) => {
+    if (v.trim() === "") return null;
+    try {
+      const fit = parseFit(JSON.parse(v));
+      if (fit) return fit;
+    } catch { /* se informa abajo */ }
+    ctx.addIssue({ code: "custom", message: "El encuadre de la imagen no es válido." });
+    return z.NEVER;
+  });
+
 const fields = {
   name: z.string().trim().min(1, "El nombre es obligatorio.").max(120),
   category_id: z.uuid("Elige una categoría."),
@@ -66,6 +81,8 @@ const fields = {
   screen: z.enum(SCREEN_TYPES.map((s) => s.value) as [string, ...string[]], "Elige un tipo de pantalla."),
   banner_desktop: bannerPath,
   banner_mobile: bannerPath,
+  banner_desktop_fit: fitField,
+  banner_mobile_fit: fitField,
   banner_url: anyLink,
   status: z.enum(["draft", "published"]),
   sort_order: z.coerce.number().int().min(0).max(9999),

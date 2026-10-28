@@ -3,6 +3,7 @@ import {
   FALLBACK_PRODUCTS, FALLBACK_SLOTS, GAMES_SLUG, PAD_BUTTONS, PLATFORM_SLUG, SCREEN_TYPES,
   type HomeCategory, type HomeData, type HomeProduct, type PadSlots, type ScreenType,
 } from "@/content/catalog";
+import { parseFit } from "@/lib/fit";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const PRODUCTS_TAG = "products";
@@ -13,6 +14,8 @@ type ProductRow = {
   banner_desktop: string | null;
   banner_mobile: string | null;
   banner_url: string | null;
+  banner_desktop_fit: unknown;
+  banner_mobile_fit: unknown;
   slug: string; name: string; tagline_es: string | null; tagline_en: string | null; color: string | null;
   site_url: string | null; screen: string; category_id: string | null; sort_order: number;
 };
@@ -35,7 +38,7 @@ export async function getHomeData(): Promise<HomeData> {
     const db = createPublicClient();
     const [products, categories, pad] = await Promise.all([
       db.from("products")
-        .select("id,slug,name,tagline_es,tagline_en,color,site_url,screen,category_id,banner_desktop,banner_mobile,banner_url,sort_order")
+        .select("id,slug,name,tagline_es,tagline_en,color,site_url,screen,category_id,banner_desktop,banner_mobile,banner_url,banner_desktop_fit,banner_mobile_fit,sort_order")
         .order("sort_order"),
       db.from("categories").select("id,slug,parent_id,name_es,name_en,sort_order").eq("kind", "product"),
       db.from("pad_buttons").select("button,product_id"),
@@ -63,6 +66,8 @@ export async function getHomeData(): Promise<HomeData> {
       bannerDesktop: p.banner_desktop,
       bannerMobile: p.banner_mobile,
       bannerUrl: p.banner_url,
+      bannerDesktopFit: parseFit(p.banner_desktop_fit),
+      bannerMobileFit: parseFit(p.banner_mobile_fit),
       order: p.sort_order,
     });
 

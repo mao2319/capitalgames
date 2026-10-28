@@ -8,7 +8,7 @@ import type { HomeClient } from "@/lib/clients";
 import { mediaUrl } from "@/lib/media";
 import { featuredGame, groupPlatform } from "@/lib/products";
 import type { ServiceGroup } from "@/lib/services";
-import { button, loc, plain, resolveSocial, stepsOf, type Raw } from "@/lib/settings";
+import { button, loc, plain, socialsOf, stepsOf, type Raw } from "@/lib/settings";
 import { SITE, whatsappUrl } from "@/lib/site";
 import styles from "./sections.module.css";
 
@@ -193,7 +193,7 @@ export function Contact({ locale, t, raw }: Props) {
     href: whatsapp === SITE.whatsapp ? whatsappUrl() : `https://wa.me/${whatsapp}`,
   });
   const email = plain(raw, "contact", "email", SITE.email);
-  const social = resolveSocial(raw);
+  const socials = socialsOf(raw);
 
   return (
     <section className={styles.contact} id="contacto" aria-labelledby="contacto-t">
@@ -206,8 +206,9 @@ export function Contact({ locale, t, raw }: Props) {
         <ul className={`${styles.lines} rv`}>
           <li><small>WhatsApp</small><a href={`https://wa.me/${whatsapp}`}>{plain(raw, "contact", "whatsapp_display", SITE.whatsappDisplay)}</a></li>
           <li><small>{t.contact.email}</small><a href={`mailto:${email}`}>{email}</a></li>
-          <li><small>Instagram</small><a href={social.instagram.url} rel="noopener">{social.instagram.handle}</a></li>
-          <li><small>TikTok</small><a href={social.tiktok.url} rel="noopener">{social.tiktok.handle}</a></li>
+          {socials.map((n) => (
+            <li key={n.url}><small>{n.name}</small><a href={n.url} target="_blank" rel="noopener noreferrer">{n.handle}</a></li>
+          ))}
         </ul>
       </div>
     </section>

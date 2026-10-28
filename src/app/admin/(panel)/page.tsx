@@ -28,7 +28,7 @@ export default async function Dashboard() {
         <Link href="/admin/orden"><b>Orden de secciones</b><span>Subir, bajar y ocultar las secciones del inicio.</span></Link>
         <Link href="/admin/textos"><b>Textos y botones</b><span>Los textos, botones y enlaces de cada sección, en español y en inglés.</span></Link>
         <Link href="/admin/productos"><b>Productos</b><span>Crear y editar productos y categorías de Plataforma 365, con su enlace y sus banners de escritorio y móvil.</span></Link>
-        <Link href="/admin/control"><b>Control remoto</b><span>Elegir qué producto abre cada botón: START, A, B, X, Y.</span></Link>
+        <Link href="/admin/control"><b>Control remoto</b><span>Elegir qué producto abre cada botón (START, A, B, X, Y, L, R, L3, R3), con vista previa.</span></Link>
         <Link href="/admin/servicios"><b>Lo que construimos</b><span>Categorías y servicios de esa sección del inicio.</span></Link>
         <Link href="/admin/clientes"><b>Clientes</b><span>Nuestros clientes: logo, nombre y reseña de cada uno.</span></Link>
         <Link href="/admin/contacto"><b>Redes sociales</b><span>Los enlaces de Instagram y TikTok.</span></Link>

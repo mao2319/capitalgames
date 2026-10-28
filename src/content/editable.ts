@@ -144,3 +144,12 @@ export const EDITABLE_SECTIONS: EditableSection[] = [
 
 export type Step = { title_es: string; title_en: string; text_es: string; text_en: string };
 export const MAX_STEPS = 6;
+
+/** Redes sociales que se pueden elegir en /admin > Redes sociales; «Otra» permite escribir el nombre. */
+export const SOCIAL_NETWORKS = [
+  "Instagram", "TikTok", "Facebook", "YouTube", "X", "LinkedIn", "Threads", "Twitch",
+  "Discord", "Telegram", "WhatsApp (canal)", "Pinterest", "Spotify", "GitHub",
+] as const;
+export const OTHER_NETWORK = "Otra";
+export const MAX_SOCIALS = 12;
+export type SocialItem = { name: string; url: string };

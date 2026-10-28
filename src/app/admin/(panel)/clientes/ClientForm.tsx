@@ -68,7 +68,7 @@ export function ClientForm(props: { mode: "create"; nextOrder: number } | { mode
 
         <div className={styles.images} key={state.nonce ?? 0}>
           <ImageField
-            name="logo_path" label="Logo del cliente" prefix={`clients/${folder}`} ratio="1 / 1"
+            name="logo_path" label="Logo del cliente" prefix={`clients/${folder}`} ratio="1 / 1" maxWidth={240}
             initial={c?.logo_path ?? null} hint="Mejor con fondo transparente o blanco. Cuadrado recomendado, 400 × 400 px. PNG, JPG, WebP o AVIF, máx. 5 MB."
           />
         </div>

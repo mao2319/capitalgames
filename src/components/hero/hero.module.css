@@ -14,7 +14,7 @@
 .stage { position: relative; max-width: 680px; --c: var(--sun); }
 .devs { position: relative; margin-bottom: clamp(30px, 4vw, 48px); }
 .laptop { position: relative; background: #0a0e28; border-radius: 14px 14px 6px 6px; padding: 10px 10px 0; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(243, 239, 228, 0.14); }
-.screen { aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #fff; position: relative; }
+.screen { aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #0a0e28; position: relative; }
 .base { height: 12px; margin: 0 -10px; background: linear-gradient(#161b40, #0a0e28); border-radius: 0 0 14px 14px; }
 .phone { position: absolute; left: -7%; bottom: -9%; width: 25%; background: #0a0e28; border-radius: 20px; padding: 6px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(243, 239, 228, 0.18); }
 .phone .screen { aspect-ratio: 9 / 18; border-radius: 15px; }

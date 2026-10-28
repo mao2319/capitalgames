@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { Fit } from "@/lib/fit";
 
 type L = Record<Locale, string>;
 
@@ -32,6 +33,9 @@ export type HomeProduct = {
   /** Rutas en el bucket "media" de las imágenes de banner (se suben en /admin). */
   bannerDesktop: string | null;
   bannerMobile: string | null;
+  /** Encuadre (zoom y posición) de cada banner, definido en /admin. null = centrado y relleno. */
+  bannerDesktopFit: Fit | null;
+  bannerMobileFit: Fit | null;
   /** Destino del clic en el banner; si es null se usa `url`. */
   bannerUrl: string | null;
   /** Orden definido en /admin (menor = primero). */
@@ -63,12 +67,12 @@ export const FALLBACK_PRODUCTS: readonly HomeProduct[] = ([
     tagline: { es: "Punto de venta para llevar el día a día de tu negocio.", en: "Point of sale to run your business day to day." } },
   { slug: "cotizador-seguros365", name: "Cotizador Seguros365", color: "#4A78E8", screen: "form", category: CATS.seguros, url: "https://seguros365-front.vercel.app/",
     tagline: { es: "Cotiza seguros desde un solo lugar.", en: "Get insurance quotes in one place." } },
-] as Omit<HomeProduct, "bannerDesktop" | "bannerMobile" | "bannerUrl" | "order">[]).map((p, i) => ({ ...p, bannerDesktop: null, bannerMobile: null, bannerUrl: null, order: (i + 1) * 10 }));
+] as Omit<HomeProduct, "bannerDesktop" | "bannerMobile" | "bannerDesktopFit" | "bannerMobileFit" | "bannerUrl" | "order">[]).map((p, i) => ({ ...p, bannerDesktop: null, bannerMobile: null, bannerDesktopFit: null, bannerMobileFit: null, bannerUrl: null, order: (i + 1) * 10 }));
 
 export const FALLBACK_SLOTS: PadSlots = { START: 0, A: 1, B: 2, X: 3, Y: 4 };
 
 /** Botones del control remoto del inicio. A cuál producto abre cada uno se configura en /admin/control. */
-export const PAD_BUTTONS = ["START", "A", "B", "X", "Y"] as const;
+export const PAD_BUTTONS = ["START", "A", "B", "X", "Y", "L", "R", "L3", "R3"] as const;
 export type PadKey = (typeof PAD_BUTTONS)[number];
 /** Para cada botón, la posición de su producto en la lista del inicio (los botones sin producto no aparecen). */
 export type PadSlots = Partial<Record<PadKey, number>>;

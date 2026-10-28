@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Keyb
 import Image from "next/image";
 import type { HomeProduct, PadSlots } from "@/content/catalog";
 import { ext } from "@/components/ext";
+import { fitStyle } from "@/lib/fit";
 import { mediaUrl } from "@/lib/media";
 import type { Locale } from "@/i18n/config";
 import { Controller } from "./Controller";
@@ -76,7 +77,7 @@ export function HeroStage({ locale, labels, products, slots }: { locale: Locale;
           <div className={styles.screen}>
             {p.bannerDesktop ? (
               <div key={p.slug} className={styles.fade}>
-                <Image src={mediaUrl(p.bannerDesktop)} alt={p.name} fill sizes="(max-width: 860px) 92vw, 680px" className={styles.cover} priority={current === 0} />
+                <Image src={mediaUrl(p.bannerDesktop)} alt={p.name} fill sizes="(max-width: 860px) 92vw, 680px" className={styles.cover} style={fitStyle(p.bannerDesktopFit)} priority={current === 0} />
               </div>
             ) : (
               <div key={p.slug} className={styles.fade} dangerouslySetInnerHTML={{ __html: LAPTOP[p.screen](p.color) }} />
@@ -90,7 +91,7 @@ export function HeroStage({ locale, labels, products, slots }: { locale: Locale;
           <div className={styles.screen}>
             {p.bannerMobile ? (
               <div key={p.slug} className={styles.fade}>
-                <Image src={mediaUrl(p.bannerMobile)} alt="" fill sizes="180px" className={styles.cover} />
+                <Image src={mediaUrl(p.bannerMobile)} alt="" fill sizes="180px" className={styles.cover} style={fitStyle(p.bannerMobileFit)} />
               </div>
             ) : (
               <div key={p.slug} className={styles.fade} dangerouslySetInnerHTML={{ __html: PHONE[p.screen](p.color) }} />

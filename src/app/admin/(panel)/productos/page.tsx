@@ -14,7 +14,7 @@ export default async function ProductsPage() {
   const [products, categories] = await Promise.all([
     supabase
       .from("products")
-      .select("id,slug,name,category_id,tagline_es,tagline_en,color,site_url,screen,banner_desktop,banner_mobile,banner_url,status,sort_order")
+      .select("id,slug,name,category_id,tagline_es,tagline_en,color,site_url,screen,banner_desktop,banner_mobile,banner_url,banner_desktop_fit,banner_mobile_fit,status,sort_order")
       .order("sort_order"),
     supabase.from("categories").select("id,slug,name_es,parent_id,sort_order").eq("kind", "product").order("sort_order"),
   ]);
