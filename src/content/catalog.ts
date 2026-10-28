@@ -32,6 +32,8 @@ export type HomeProduct = {
   /** Rutas en el bucket "media" de las imágenes de banner (se suben en /admin). */
   bannerDesktop: string | null;
   bannerMobile: string | null;
+  /** Destino del clic en el banner; si es null se usa `url`. */
+  bannerUrl: string | null;
   /** Orden definido en /admin (menor = primero). */
   order: number;
 };
@@ -61,7 +63,7 @@ export const FALLBACK_PRODUCTS: readonly HomeProduct[] = ([
     tagline: { es: "Punto de venta para llevar el día a día de tu negocio.", en: "Point of sale to run your business day to day." } },
   { slug: "cotizador-seguros365", name: "Cotizador Seguros365", color: "#4A78E8", screen: "form", category: CATS.seguros, url: "https://seguros365-front.vercel.app/",
     tagline: { es: "Cotiza seguros desde un solo lugar.", en: "Get insurance quotes in one place." } },
-] as Omit<HomeProduct, "bannerDesktop" | "bannerMobile" | "order">[]).map((p, i) => ({ ...p, bannerDesktop: null, bannerMobile: null, order: (i + 1) * 10 }));
+] as Omit<HomeProduct, "bannerDesktop" | "bannerMobile" | "bannerUrl" | "order">[]).map((p, i) => ({ ...p, bannerDesktop: null, bannerMobile: null, bannerUrl: null, order: (i + 1) * 10 }));
 
 export const FALLBACK_SLOTS: PadSlots = { START: 0, A: 1, B: 2, X: 3, Y: 4 };
 

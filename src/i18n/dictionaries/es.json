@@ -11,7 +11,8 @@
     "menu": "Menú",
     "close": "Cerrar menú",
     "language": "Idioma",
-    "skip": "Saltar al contenido"
+    "skip": "Saltar al contenido",
+    "clients": "Clientes"
   },
   "hero": {
     "line1": "Hacemos juegos.",
@@ -34,17 +35,26 @@
       {
         "title": "Juegos y entretenimiento",
         "text": "Nuestro punto de partida. Diseñamos y programamos juegos propios y para otras marcas.",
-        "items": ["Desarrollo de juegos", "Juegos y entretenimiento", "Juegos para empresas"]
+        "items": [
+          "Desarrollo de juegos",
+          "Juegos y entretenimiento",
+          "Juegos para empresas"
+        ]
       },
       {
         "title": "Software a la medida",
         "text": "Sistemas construidos alrededor de la forma en que trabaja tu negocio, no al revés.",
-        "items": ["Software a la medida"]
+        "items": [
+          "Software a la medida"
+        ]
       },
       {
         "title": "Aplicaciones móviles",
         "text": "Apps nativas para los dos ecosistemas.",
-        "items": ["Aplicaciones para dispositivos Apple", "Aplicaciones para dispositivos Android"]
+        "items": [
+          "Aplicaciones para dispositivos Apple",
+          "Aplicaciones para dispositivos Android"
+        ]
       }
     ]
   },
@@ -66,9 +76,18 @@
   "process": {
     "title": "De tu idea al lanzamiento, en tres pasos",
     "steps": [
-      { "title": "Hablamos", "text": "Nos cuentas qué necesitas por WhatsApp o correo." },
-      { "title": "Diseñamos", "text": "Definimos alcance, pantallas y propuesta contigo." },
-      { "title": "Construimos", "text": "Desarrollamos, probamos y publicamos." }
+      {
+        "title": "Hablamos",
+        "text": "Nos cuentas qué necesitas por WhatsApp o correo."
+      },
+      {
+        "title": "Diseñamos",
+        "text": "Definimos alcance, pantallas y propuesta contigo."
+      },
+      {
+        "title": "Construimos",
+        "text": "Desarrollamos, probamos y publicamos."
+      }
     ]
   },
   "contact": {
@@ -80,6 +99,22 @@
     "rights": "Capital Games Colombia",
     "privacy": "Privacidad",
     "terms": "Términos",
-    "location": "Bogotá DC, Colombia"
+    "location": "Bogotá DC, Colombia",
+    "game": {
+      "hint": "Mueve el mouse para pilotar la nave y haz clic para disparar a los meteoros y a las naves.",
+      "hintTouch": "Usa los botones para mover la nave y disparar.",
+      "score": "Puntos",
+      "over": "Fin del juego",
+      "again": "Haz clic para jugar de nuevo",
+      "againTouch": "Toca Disparar para jugar de nuevo",
+      "left": "Mover a la izquierda",
+      "right": "Mover a la derecha",
+      "fire": "Disparar"
+    }
+  },
+  "clients": {
+    "title": "Nuestros clientes",
+    "lead": "Lo que dicen de trabajar con nosotros.",
+    "nav": "Clientes"
   }
 }

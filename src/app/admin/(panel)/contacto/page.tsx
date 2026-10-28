@@ -1,36 +1,32 @@
 import { requireStaff } from "@/lib/admin";
 import { SITE } from "@/lib/site";
-import { CtaForm, SocialForm } from "./ContactForms";
+import { Collapsible } from "../../Collapsible";
+import { SocialForm } from "./ContactForms";
 import styles from "../../admin.module.css";
 
-export const metadata = { title: "Contacto y redes" };
+export const metadata = { title: "Redes sociales" };
 
-type Btn = { label_es?: string; label_en?: string; url?: string; title_es?: string; title_en?: string };
-
-export default async function ContactPage() {
+export default async function SocialPage() {
   const { supabase, role } = await requireStaff();
   if (role !== "admin") {
     return (
       <>
-        <h1>Contacto y redes</h1>
-        <p className={styles.hint}>Solo un administrador puede cambiar los botones de contacto y las redes sociales.</p>
+        <h1>Redes sociales</h1>
+        <p className={styles.hint}>Solo un administrador puede cambiar las redes sociales.</p>
       </>
     );
   }
 
-  const { data } = await supabase.from("site_settings").select("key,value").in("key", ["cta", "social"]);
-  const get = (key: string) => (data?.find((r) => r.key === key)?.value ?? {}) as Record<string, unknown>;
-  const cta = get("cta") as { hero_whatsapp?: Btn; contact?: Btn };
-  const social = get("social") as { instagram?: string; tiktok?: string };
+  const { data } = await supabase.from("site_settings").select("value").eq("key", "social").maybeSingle();
+  const social = (data?.value ?? {}) as { instagram?: string; tiktok?: string };
 
   return (
     <>
-      <h1>Contacto y redes</h1>
-      <p className={styles.hint}>Texto y enlace de los botones de contacto del inicio, y las redes sociales. Los cambios se ven al guardar.</p>
-      <div className={styles.cards}>
-        <CtaForm hero={cta.hero_whatsapp ?? {}} contact={cta.contact ?? {}} />
+      <h1>Redes sociales</h1>
+      <p className={styles.hint}>Los enlaces a Instagram y TikTok. El texto y el enlace de los botones de contacto están en <b>Textos y botones</b>.</p>
+      <Collapsible title="Instagram y TikTok" summary="Pie de página y sección de contacto" defaultOpen>
         <SocialForm instagram={social.instagram ?? SITE.instagram} tiktok={social.tiktok ?? SITE.tiktok} />
-      </div>
+      </Collapsible>
     </>
   );
 }

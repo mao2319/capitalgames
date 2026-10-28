@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import Image from "next/image";
 import type { HomeProduct, PadSlots } from "@/content/catalog";
+import { ext } from "@/components/ext";
 import { mediaUrl } from "@/lib/media";
 import type { Locale } from "@/i18n/config";
 import { Controller } from "./Controller";
@@ -20,7 +21,6 @@ export function HeroStage({ locale, labels, products, slots }: { locale: Locale;
   const [led, setLed] = useState<number | null>(null);
 
   const currentRef = useRef(0);
-  const hover = useRef(false);
   const holdUntil = useRef(0);
   const nextAt = useRef(0);
 
@@ -32,13 +32,13 @@ export function HeroStage({ locale, labels, products, slots }: { locale: Locale;
     if (userAction) { holdUntil.current = Date.now() + PAUSE_MS; nextAt.current = 0; }
   }, []);
 
-  // Un solo reloj: avanza el producto cada 5 s y alimenta la pantalla LED. La persona manda:
-  // al pasar el cursor o usar el control se pausa, y retoma 12 s después.
+  // Un solo reloj: avanza el producto cada 5 s y alimenta la pantalla LED. Pasar el mouse por encima no lo afecta;
+  // solo se pausa cuando la persona usa el control (botones, cruceta o flechas) y retoma 12 s después.
   useEffect(() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const id = window.setInterval(() => {
       const now = Date.now();
-      if (reduce || hover.current || document.hidden || now < holdUntil.current) {
+      if (reduce || document.hidden || now < holdUntil.current) {
         nextAt.current = 0; setLed(null); return;
       }
       if (!nextAt.current) nextAt.current = now + CYCLE_MS;
@@ -61,13 +61,14 @@ export function HeroStage({ locale, labels, products, slots }: { locale: Locale;
   };
 
   const p = products[current] ?? products[0];
+  // Clic en el banner: el enlace propio del banner (si se configuró) o, si no, el del producto.
+  const href = p.bannerUrl || p.url;
+  const external = !!href && /^https?:\/\//i.test(href);
 
   return (
     <div
       className={styles.stage}
       style={{ "--c": p.color } as CSSProperties}
-      onMouseEnter={() => { hover.current = true; }}
-      onMouseLeave={() => { hover.current = false; }}
       onKeyDown={onKeyDown}
     >
       <div className={styles.devs}>
@@ -80,6 +81,7 @@ export function HeroStage({ locale, labels, products, slots }: { locale: Locale;
             ) : (
               <div key={p.slug} className={styles.fade} dangerouslySetInnerHTML={{ __html: LAPTOP[p.screen](p.color) }} />
             )}
+            {href && <a className={styles.hit} href={href} {...ext(external)} aria-label={p.name} />}
           </div>
           {!p.bannerDesktop && <span className={styles.sample}>{labels.sample}</span>}
           <div className={styles.base} />
@@ -93,6 +95,7 @@ export function HeroStage({ locale, labels, products, slots }: { locale: Locale;
             ) : (
               <div key={p.slug} className={styles.fade} dangerouslySetInnerHTML={{ __html: PHONE[p.screen](p.color) }} />
             )}
+            {href && <a className={styles.hit} href={href} {...ext(external)} tabIndex={-1} aria-label={p.name} />}
           </div>
         </div>
       </div>

@@ -12,6 +12,7 @@ type ProductRow = {
   id: string;
   banner_desktop: string | null;
   banner_mobile: string | null;
+  banner_url: string | null;
   slug: string; name: string; tagline_es: string | null; tagline_en: string | null; color: string | null;
   site_url: string | null; screen: string; category_id: string | null; sort_order: number;
 };
@@ -34,7 +35,7 @@ export async function getHomeData(): Promise<HomeData> {
     const db = createPublicClient();
     const [products, categories, pad] = await Promise.all([
       db.from("products")
-        .select("id,slug,name,tagline_es,tagline_en,color,site_url,screen,category_id,banner_desktop,banner_mobile,sort_order")
+        .select("id,slug,name,tagline_es,tagline_en,color,site_url,screen,category_id,banner_desktop,banner_mobile,banner_url,sort_order")
         .order("sort_order"),
       db.from("categories").select("id,slug,parent_id,name_es,name_en,sort_order").eq("kind", "product"),
       db.from("pad_buttons").select("button,product_id"),
@@ -61,6 +62,7 @@ export async function getHomeData(): Promise<HomeData> {
       category: toCategory(p.category_id ? byId.get(p.category_id) : undefined),
       bannerDesktop: p.banner_desktop,
       bannerMobile: p.banner_mobile,
+      bannerUrl: p.banner_url,
       order: p.sort_order,
     });
 

@@ -25,10 +25,13 @@ export default async function Dashboard() {
 
       <h2>Qué puedes hacer aquí</h2>
       <nav aria-label="Atajos" className={styles.modules}>
+        <Link href="/admin/orden"><b>Orden de secciones</b><span>Subir, bajar y ocultar las secciones del inicio.</span></Link>
+        <Link href="/admin/textos"><b>Textos y botones</b><span>Los textos, botones y enlaces de cada sección, en español y en inglés.</span></Link>
         <Link href="/admin/productos"><b>Productos</b><span>Crear y editar productos y categorías de Plataforma 365, con su enlace y sus banners de escritorio y móvil.</span></Link>
         <Link href="/admin/control"><b>Control remoto</b><span>Elegir qué producto abre cada botón: START, A, B, X, Y.</span></Link>
         <Link href="/admin/servicios"><b>Lo que construimos</b><span>Categorías y servicios de esa sección del inicio.</span></Link>
-        <Link href="/admin/contacto"><b>Contacto y redes</b><span>Texto y enlace de los botones de WhatsApp y «Hablemos desde Bogotá», Instagram y TikTok.</span></Link>
+        <Link href="/admin/clientes"><b>Clientes</b><span>Nuestros clientes: logo, nombre y reseña de cada uno.</span></Link>
+        <Link href="/admin/contacto"><b>Redes sociales</b><span>Los enlaces de Instagram y TikTok.</span></Link>
       </nav>
       <p className={styles.hint}>Pronto: juegos, blog, clientes, mensajes, imágenes y SEO.</p>
     </>

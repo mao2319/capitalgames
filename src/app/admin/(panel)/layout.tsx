@@ -18,10 +18,13 @@ async function Shell({ children }: { children: React.ReactNode }) {
         </div>
         <nav aria-label="Módulos" className={styles.nav}>
           <Link href="/admin">Inicio</Link>
+          <Link href="/admin/orden">Orden de secciones</Link>
+          <Link href="/admin/textos">Textos y botones</Link>
           <Link href="/admin/productos">Productos</Link>
           <Link href="/admin/control">Control remoto</Link>
           <Link href="/admin/servicios">Lo que construimos</Link>
-          <Link href="/admin/contacto">Contacto y redes</Link>
+          <Link href="/admin/clientes">Clientes</Link>
+          <Link href="/admin/contacto">Redes sociales</Link>
         </nav>
         <div className={styles.user}>
           <span>{email}</span>

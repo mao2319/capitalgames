@@ -19,6 +19,7 @@ export type ProductRow = {
   screen: string;
   banner_desktop: string | null;
   banner_mobile: string | null;
+  banner_url: string | null;
   status: "draft" | "published";
   sort_order: number;
 };
@@ -66,7 +67,7 @@ export function ProductForm(props: Props) {
   };
 
   return (
-    <div className={creating ? undefined : styles.card}>
+    <div className={styles.foldInner}>
       <form ref={formRef} onSubmit={onSubmit} className={creating ? styles.newForm : styles.cardForm} aria-labelledby={id}>
         {p && <input type="hidden" name="id" value={p.id} />}
         <header>
@@ -134,13 +135,19 @@ export function ProductForm(props: Props) {
           </label>
         </div>
 
+        <label className={styles.stack}>
+          Al hacer clic en el banner abre
+          <input name="banner_url" defaultValue={p?.banner_url ?? ""} maxLength={500} placeholder="Vacío = el enlace del producto" />
+          <span className={styles.smallHint}>Puede ser https://…, mailto:…, tel:… o #ancla. Si lo dejas vacío, el banner abre el enlace del producto.</span>
+        </label>
+
         <div className={styles.images} key={state.nonce ?? 0}>
           <ImageField
-            name="banner_desktop" label="Banner de escritorio" folder={folder} ratio="16 / 10"
+            name="banner_desktop" label="Banner de escritorio" prefix={`products/${folder}`} ratio="16 / 10"
             initial={p?.banner_desktop ?? null} hint="Se ve en la pantalla del portátil. Recomendado 1600 × 1000 px (16:10). PNG, JPG, WebP o AVIF, máx. 5 MB."
           />
           <ImageField
-            name="banner_mobile" label="Banner móvil" folder={folder} ratio="9 / 18"
+            name="banner_mobile" label="Banner móvil" prefix={`products/${folder}`} ratio="9 / 18"
             initial={p?.banner_mobile ?? null} hint="Se ve en la pantalla del teléfono. Recomendado 540 × 1080 px (9:18). PNG, JPG, WebP o AVIF, máx. 5 MB."
           />
         </div>

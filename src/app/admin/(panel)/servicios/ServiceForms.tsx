@@ -37,8 +37,7 @@ const StatusSelect = ({ value }: { value: string }) => (
 export function SectionForm({ section, defaults }: { section: Section; defaults: { title_es: string; lead_es: string } }) {
   const { state, pending, onSubmit } = useAdminForm(saveServicesSection);
   return (
-    <form onSubmit={onSubmit} className={styles.card}>
-      <h2>Título de la sección</h2>
+    <form onSubmit={onSubmit} className={styles.cardForm}>
       <div className={styles.grid}>
         <label>Título (español)<input name="title_es" defaultValue={section.title_es ?? ""} placeholder={defaults.title_es} maxLength={80} /></label>
         <label>Título (inglés)<input name="title_en" defaultValue={section.title_en ?? ""} placeholder="What we build" maxLength={80} /></label>
@@ -68,7 +67,7 @@ export function CategoryForm(props: { mode: "create"; nextOrder: number } | { mo
   }, [creating, state]);
 
   return (
-    <div className={creating ? undefined : styles.card}>
+    <div className={styles.foldInner}>
       <form ref={formRef} onSubmit={onSubmit} className={creating ? styles.newForm : styles.cardForm}>
         {c && <input type="hidden" name="id" value={c.id} />}
         {c && <header><h2>{c.name_es}</h2><small>/{c.slug}</small></header>}
@@ -119,7 +118,7 @@ export function ServiceForm(
   }, [creating, state]);
 
   return (
-    <div className={creating ? undefined : styles.card}>
+    <div className={styles.foldInner}>
       <form ref={formRef} onSubmit={onSubmit} className={creating ? styles.newForm : styles.cardForm}>
         {s && <input type="hidden" name="id" value={s.id} />}
         {s && <header><h2>{s.name_es}</h2><small>/{s.slug}</small></header>}

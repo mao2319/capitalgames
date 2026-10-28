@@ -1,5 +1,6 @@
-import { requireStaff } from "@/lib/admin";
 import { PLATFORM_SLUG } from "@/content/catalog";
+import { requireStaff } from "@/lib/admin";
+import { Collapsible } from "../../Collapsible";
 import { ProductCategoryForm } from "./CategoryForm";
 import { ProductForm, type CategoryOption, type ProductRow } from "./ProductForm";
 import styles from "../../admin.module.css";
@@ -13,7 +14,7 @@ export default async function ProductsPage() {
   const [products, categories] = await Promise.all([
     supabase
       .from("products")
-      .select("id,slug,name,category_id,tagline_es,tagline_en,color,site_url,screen,banner_desktop,banner_mobile,status,sort_order")
+      .select("id,slug,name,category_id,tagline_es,tagline_en,color,site_url,screen,banner_desktop,banner_mobile,banner_url,status,sort_order")
       .order("sort_order"),
     supabase.from("categories").select("id,slug,name_es,parent_id,sort_order").eq("kind", "product").order("sort_order"),
   ]);
@@ -43,24 +44,32 @@ export default async function ProductsPage() {
       <h1>Productos</h1>
       <p className={styles.hint}>
         Lo que cambies aquí se ve en el inicio al guardar. El <b>enlace</b> es a dónde lleva el botón de cada producto; si lo
-        dejas vacío, abre WhatsApp con el nombre del producto. Los productos de categorías de Plataforma 365 salen en esa
-        sección, y los de <b>Juegos</b> en la sección del juego (el primero por orden). Qué botón del control abre cada
-        producto se configura en <b>Control remoto</b>.
+        dejas vacío, abre WhatsApp con el nombre del producto. Los banners de escritorio y móvil también son un enlace: al
+        hacer clic abren el enlace del banner o, si está vacío, el del producto. Los productos de categorías de Plataforma 365
+        salen en esa sección, y los de <b>Juegos</b> en la sección del juego (el primero por orden). Qué botón del control
+        abre cada producto se configura en <b>Control remoto</b>.
       </p>
 
-      <details className={styles.newBox}>
-        <summary>+ Nuevo producto</summary>
-        <ProductForm mode="create" categories={options} nextOrder={nextOrder} />
-      </details>
+      <div className={styles.cards}>
+        <Collapsible title="+ Nuevo producto" summary="Crea un producto: aparece en el inicio al guardarlo">
+          <ProductForm mode="create" categories={options} nextOrder={nextOrder} />
+        </Collapsible>
+        <Collapsible title="+ Nueva categoría de Plataforma 365" summary="Un grupo más dentro de esa sección (por ejemplo, Logística)">
+          <ProductCategoryForm nextOrder={nextCategoryOrder} />
+        </Collapsible>
+      </div>
 
-      <details className={styles.newBox}>
-        <summary>+ Nueva categoría de Plataforma 365</summary>
-        <ProductCategoryForm nextOrder={nextCategoryOrder} />
-      </details>
-
+      <h2>Productos ({rows.length})</h2>
       <div className={styles.cards}>
         {rows.map((p) => (
-          <ProductForm key={p.id} mode="edit" product={p} categories={options} />
+          <Collapsible
+            key={p.id}
+            title={p.name}
+            summary={`${options.find((o) => o.id === p.category_id)?.label ?? "Sin categoría"} · /${p.slug}`}
+            badge={p.status === "published" ? "Publicado" : "Borrador"}
+          >
+            <ProductForm mode="edit" product={p} categories={options} />
+          </Collapsible>
         ))}
       </div>
     </>

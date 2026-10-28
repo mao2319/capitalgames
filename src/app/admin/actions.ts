@@ -49,6 +49,13 @@ const bannerPath = z
   .transform((v) => (v === "" ? null : v))
   .refine((v) => v === null || (/^products\/[A-Za-z0-9._/-]+$/.test(v) && !v.includes("..")), "Imagen no válida.");
 
+const anyLink = z
+  .string()
+  .trim()
+  .max(500)
+  .transform((v) => (v === "" ? null : v))
+  .refine((v) => v === null || /^(https?:\/\/|mailto:|tel:|#)[^\s]*$/i.test(v), "El enlace del banner debe empezar por https://, mailto:, tel: o #.");
+
 const fields = {
   name: z.string().trim().min(1, "El nombre es obligatorio.").max(120),
   category_id: z.uuid("Elige una categoría."),
@@ -59,6 +66,7 @@ const fields = {
   screen: z.enum(SCREEN_TYPES.map((s) => s.value) as [string, ...string[]], "Elige un tipo de pantalla."),
   banner_desktop: bannerPath,
   banner_mobile: bannerPath,
+  banner_url: anyLink,
   status: z.enum(["draft", "published"]),
   sort_order: z.coerce.number().int().min(0).max(9999),
 };
@@ -75,7 +83,7 @@ const refreshSite = () => updateTag(PRODUCTS_TAG);
 type Supabase = Awaited<ReturnType<typeof requireStaff>>["supabase"];
 /** Borra de Storage las imágenes que ya no se usan (mejor esfuerzo: si falla, el guardado sigue siendo válido). */
 async function removeImages(supabase: Supabase, paths: (string | null | undefined)[]) {
-  const list = paths.filter((p): p is string => !!p && p.startsWith("products/"));
+  const list = paths.filter((p): p is string => !!p && (p.startsWith("products/") || p.startsWith("site/")));
   if (list.length) await supabase.storage.from("media").remove(list);
 }
 

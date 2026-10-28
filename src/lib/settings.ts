@@ -1,57 +1,73 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { SECTION_IDS, type SectionId, type Step } from "@/content/editable";
 import type { Locale } from "@/i18n/config";
 import { SITE } from "@/lib/site";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const SETTINGS_TAG = "settings";
 
-export type CtaButton = { label_es?: string; label_en?: string; url?: string; title_es?: string; title_en?: string };
-export type SiteSettings = {
-  /** Botones de contacto del inicio (hero y "Hablemos desde Bogotá"). */
-  cta: { hero_whatsapp?: CtaButton; contact?: CtaButton };
-  /** Enlaces a las redes sociales. */
-  social: { instagram?: string; tiktok?: string };
-  /** Título y texto de apoyo de la sección "Lo que construimos". */
-  services_section: { title_es?: string; title_en?: string; lead_es?: string; lead_en?: string };
-};
+const KEYS = ["layout", "nav", "hero", "platform", "game", "process", "clients", "contact", "footer", "social", "services_section"] as const;
+export type SettingKey = (typeof KEYS)[number];
+/** Contenido editable en /admin: una entrada por sección (jsonb de site_settings). */
+export type Raw = Partial<Record<SettingKey, Record<string, unknown>>>;
 
-const EMPTY: SiteSettings = { cta: {}, social: {}, services_section: {} };
-
-/** Ajustes del sitio que se editan en /admin. Lo que falte se resuelve con los valores por defecto. */
-export async function getSiteSettings(): Promise<SiteSettings> {
+/** Todos los textos y ajustes del inicio que se editan en /admin. Lo que falte se resuelve con valores por defecto. */
+export async function getSiteSettings(): Promise<Raw> {
   "use cache";
   cacheTag(SETTINGS_TAG);
   cacheLife("hours");
   try {
-    const { data, error } = await createPublicClient()
-      .from("site_settings")
-      .select("key,value")
-      .in("key", ["cta", "social", "services_section"]);
-    if (error || !data) return EMPTY;
-    const out: SiteSettings = { cta: {}, social: {}, services_section: {} };
-    for (const row of data as { key: keyof SiteSettings; value: never }[]) out[row.key] = row.value;
+    const { data, error } = await createPublicClient().from("site_settings").select("key,value").in("key", [...KEYS]);
+    if (error || !data) return {};
+    const out: Raw = {};
+    for (const row of data as { key: SettingKey; value: Record<string, unknown> }[]) out[row.key] = row.value;
     return out;
   } catch {
-    return EMPTY;
+    return {};
   }
 }
 
+const asText = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+
+/** Un valor sin idioma (enlaces, números, rutas). */
+export const plain = (raw: Raw, section: SettingKey, key: string, fallback = "") =>
+  asText(raw[section]?.[key]) || fallback;
+
+/** Un texto bilingüe: <key>_es o <key>_en según el idioma, con respaldo. */
+export const loc = (raw: Raw, section: SettingKey, key: string, locale: Locale, fallback = "") =>
+  asText(raw[section]?.[`${key}_${locale}`]) || fallback;
+
 export type ResolvedButton = { label: string; href: string; external: boolean };
 
-/** Texto y enlace de un botón: lo configurado en /admin y, si está vacío, el valor por defecto. */
-export function resolveButton(
-  button: CtaButton | undefined,
-  locale: Locale,
+/** Botón con texto bilingüe y enlace: lo configurado o, si está vacío, el valor por defecto. */
+export function button(
+  raw: Raw, section: SettingKey, labelKey: string, urlKey: string, locale: Locale,
   defaults: { label: string; href: string },
 ): ResolvedButton {
-  const label = (locale === "es" ? button?.label_es : button?.label_en)?.trim() || defaults.label;
-  const href = button?.url?.trim() || defaults.href;
-  return { label, href, external: /^https?:\/\//i.test(href) };
+  const href = plain(raw, section, urlKey, defaults.href);
+  return { label: loc(raw, section, labelKey, locale, defaults.label), href, external: /^https?:\/\//i.test(href) };
 }
 
-/** Texto bilingüe de una configuración, con respaldo. */
-export const pick = (es: string | undefined, en: string | undefined, locale: Locale, fallback: string) =>
-  (locale === "es" ? es : en)?.trim() || fallback;
+/** Orden y visibilidad de las secciones. Lo desconocido se ignora y lo que falte se añade al final. */
+export function layoutOf(raw: Raw): { order: SectionId[]; hidden: Set<SectionId> } {
+  const saved = Array.isArray(raw.layout?.order) ? (raw.layout!.order as unknown[]) : [];
+  const order = saved.filter((id): id is SectionId => SECTION_IDS.includes(id as SectionId));
+  for (const id of SECTION_IDS) if (!order.includes(id)) order.push(id);
+  const hiddenRaw = Array.isArray(raw.layout?.hidden) ? (raw.layout!.hidden as unknown[]) : [];
+  return { order: [...new Set(order)], hidden: new Set(hiddenRaw.filter((id): id is SectionId => SECTION_IDS.includes(id as SectionId))) };
+}
+
+/** Pasos de "De tu idea al lanzamiento": los de /admin o, si no hay, los del diccionario. */
+export function stepsOf(raw: Raw, locale: Locale, fallback: { title: string; text: string }[]) {
+  const saved = raw.process?.steps;
+  if (Array.isArray(saved) && saved.length) {
+    return (saved as Partial<Step>[]).map((s) => ({
+      title: (locale === "es" ? s.title_es : s.title_en) || s.title_es || "",
+      text: (locale === "es" ? s.text_es : s.text_en) || s.text_es || "",
+    }));
+  }
+  return fallback;
+}
 
 export type ResolvedSocial = { instagram: { url: string; handle: string }; tiktok: { url: string; handle: string } };
 
@@ -61,9 +77,9 @@ const handleOf = (url: string, fallback: string) => {
   return last ? (last.startsWith("@") ? last : `@${last}`) : fallback;
 };
 
-export function resolveSocial(social: SiteSettings["social"]): ResolvedSocial {
-  const instagram = social.instagram?.trim() || SITE.instagram;
-  const tiktok = social.tiktok?.trim() || SITE.tiktok;
+export function resolveSocial(raw: Raw): ResolvedSocial {
+  const instagram = plain(raw, "social", "instagram", SITE.instagram);
+  const tiktok = plain(raw, "social", "tiktok", SITE.tiktok);
   return {
     instagram: { url: instagram, handle: handleOf(instagram, SITE.handle) },
     tiktok: { url: tiktok, handle: handleOf(tiktok, SITE.handle) },

@@ -35,11 +35,6 @@ export async function savePad(_: FormState, formData: FormData): Promise<FormSta
 }
 
 // ---------------------------------------------------------------- ajustes del sitio (solo administradores)
-const link = z
-  .string()
-  .trim()
-  .max(500)
-  .refine((v) => v === "" || /^(https?:\/\/|mailto:|tel:|#)[^\s]*$/i.test(v), "El enlace debe empezar por https://, mailto:, tel: o #.");
 const profile = z
   .string()
   .trim()
@@ -59,27 +54,6 @@ async function saveSetting(key: string, value: Record<string, unknown>): Promise
 
   updateTag(SETTINGS_TAG);
   return { ok: true, message: "Guardado. Ya se ve en el sitio." };
-}
-
-/** Texto y enlace de los botones de contacto del inicio. Vacío = valor por defecto (WhatsApp). */
-export async function saveCta(_: FormState, formData: FormData): Promise<FormState> {
-  const parsed = z
-    .object({
-      hero_label_es: text(60), hero_label_en: text(60), hero_url: link,
-      contact_title_es: text(80), contact_title_en: text(80),
-      contact_label_es: text(60), contact_label_en: text(60), contact_url: link,
-    })
-    .safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
-  const d = parsed.data;
-
-  return saveSetting("cta", {
-    hero_whatsapp: { label_es: d.hero_label_es, label_en: d.hero_label_en, url: d.hero_url },
-    contact: {
-      title_es: d.contact_title_es, title_en: d.contact_title_en,
-      label_es: d.contact_label_es, label_en: d.contact_label_en, url: d.contact_url,
-    },
-  });
 }
 
 export async function saveSocial(_: FormState, formData: FormData): Promise<FormState> {

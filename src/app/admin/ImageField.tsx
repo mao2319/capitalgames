@@ -15,14 +15,14 @@ type Props = {
   label: string;
   hint: string;
   initial: string | null;
-  /** Carpeta dentro de products/ (el id del producto, o uno aleatorio si aún no existe). */
-  folder: string;
+  /** Carpeta dentro del bucket, por ejemplo products/<id> o site/game. */
+  prefix: string;
   /** Proporción de la vista previa, p. ej. "16 / 10". */
   ratio: string;
 };
 
 /** Sube una imagen directamente a Supabase Storage con la sesión de quien administra y guarda su ruta. */
-export function ImageField({ name, label, hint, initial, folder, ratio }: Props) {
+export function ImageField({ name, label, hint, initial, prefix, ratio }: Props) {
   const [path, setPath] = useState<string | null>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -37,7 +37,7 @@ export function ImageField({ name, label, hint, initial, folder, ratio }: Props)
     if (file.size > MAX_BYTES) return setError("La imagen pesa más de 5 MB. Reduce su tamaño.");
 
     setBusy(true);
-    const key = `products/${folder}/${name}-${Date.now()}.${TYPES[file.type]}`;
+    const key = `${prefix}/${name}-${Date.now()}.${TYPES[file.type]}`;
     const { error: uploadError } = await createClient().storage.from("media").upload(key, file, {
       contentType: file.type,
       cacheControl: "31536000",

@@ -8,10 +8,6 @@ import { LogoMark } from "./Logo";
 import styles from "./Header.module.css";
 
 type Labels = {
-  services: string;
-  products: string;
-  game: string;
-  contact: string;
   menu: string;
   close: string;
   language: string;
@@ -21,7 +17,10 @@ function rememberLocale(to: Locale) {
   document.cookie = `${LANG_COOKIE}=${to}; path=/; max-age=31536000; samesite=lax`;
 }
 
-export function Header({ locale, labels }: { locale: Locale; labels: Labels }) {
+/** Enlaces del menú: el orden y los nombres salen de /admin (orden de secciones y menú). */
+export type NavLink = { anchor: string; label: string };
+
+export function Header({ locale, labels, links: navLinks }: { locale: Locale; labels: Labels; links: NavLink[] }) {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   const pathname = usePathname();
@@ -42,12 +41,7 @@ export function Header({ locale, labels }: { locale: Locale; labels: Labels }) {
   }, [open]);
 
   const home = `/${locale}`;
-  const links = [
-    { href: `${home}#servicios`, label: labels.services },
-    { href: `${home}#productos`, label: labels.products },
-    { href: `${home}#juego`, label: labels.game },
-    { href: `${home}#contacto`, label: labels.contact },
-  ];
+  const links = navLinks.map((l) => ({ href: `${home}#${l.anchor}`, label: l.label }));
 
   // Misma página en el otro idioma: cambia solo el primer segmento de la ruta.
   const switchHref = (to: Locale) => `/${to}${pathname.replace(/^\/[^/]+/, "")}`;

@@ -19,7 +19,7 @@ export function PadForm({ products, assigned }: { products: PadProduct[]; assign
   const { state, pending, onSubmit } = useAdminForm(savePad);
 
   return (
-    <form onSubmit={onSubmit} className={styles.card}>
+    <form onSubmit={onSubmit} className={styles.cardForm}>
       <div className={styles.grid}>
         {PAD_BUTTONS.map((key) => (
           <label key={key}>

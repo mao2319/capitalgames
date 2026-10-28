@@ -11,7 +11,8 @@
     "menu": "Menu",
     "close": "Close menu",
     "language": "Language",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "clients": "Clients"
   },
   "hero": {
     "line1": "We make games.",
@@ -34,17 +35,26 @@
       {
         "title": "Games & entertainment",
         "text": "Where we started. We design and program our own games and games for other brands.",
-        "items": ["Game development", "Games & entertainment", "Games for companies"]
+        "items": [
+          "Game development",
+          "Games & entertainment",
+          "Games for companies"
+        ]
       },
       {
         "title": "Custom software",
         "text": "Systems built around the way your business works, not the other way round.",
-        "items": ["Custom software"]
+        "items": [
+          "Custom software"
+        ]
       },
       {
         "title": "Mobile apps",
         "text": "Native apps for both ecosystems.",
-        "items": ["Apps for Apple devices", "Apps for Android devices"]
+        "items": [
+          "Apps for Apple devices",
+          "Apps for Android devices"
+        ]
       }
     ]
   },
@@ -66,9 +76,18 @@
   "process": {
     "title": "From idea to launch in three steps",
     "steps": [
-      { "title": "We talk", "text": "Tell us what you need over WhatsApp or email." },
-      { "title": "We design", "text": "We define scope, screens and a proposal with you." },
-      { "title": "We build", "text": "We develop, test and publish." }
+      {
+        "title": "We talk",
+        "text": "Tell us what you need over WhatsApp or email."
+      },
+      {
+        "title": "We design",
+        "text": "We define scope, screens and a proposal with you."
+      },
+      {
+        "title": "We build",
+        "text": "We develop, test and publish."
+      }
     ]
   },
   "contact": {
@@ -80,6 +99,22 @@
     "rights": "Capital Games Colombia",
     "privacy": "Privacy",
     "terms": "Terms",
-    "location": "Bogotá DC, Colombia"
+    "location": "Bogotá DC, Colombia",
+    "game": {
+      "hint": "Move the mouse to fly the ship and click to shoot meteors and enemy ships.",
+      "hintTouch": "Use the buttons to move the ship and shoot.",
+      "score": "Score",
+      "over": "Game over",
+      "again": "Click to play again",
+      "againTouch": "Tap Fire to play again",
+      "left": "Move left",
+      "right": "Move right",
+      "fire": "Fire"
+    }
+  },
+  "clients": {
+    "title": "Our clients",
+    "lead": "What they say about working with us.",
+    "nav": "Clients"
   }
 }

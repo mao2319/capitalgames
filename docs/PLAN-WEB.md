@@ -201,9 +201,9 @@ Home con hero orbital, páginas de servicios y productos, contacto con Resend, a
 | 0 Descubrimiento | En curso: faltan capturas, tráiler, dominio y clientes reales |
 | 1 Marca y diseño | Hecha: logo Control NES, home con control de videojuegos (carpeta `design/`) |
 | 2 Base técnica | Hecha: Next.js 16, TypeScript, ES/EN, CI |
-| 3 Base de datos | Hecha y **aplicada** a Supabase (proyecto `portalcapitalgames`): 7 migraciones, reglas de seguridad probadas |
+| 3 Base de datos | Hecha y **aplicada** a Supabase (proyecto `portalcapitalgames`): 10 migraciones, reglas de seguridad probadas |
 | 4 Sitio público | En curso: home completo en React y en línea. Faltan páginas de servicios, productos, juego, nosotros, blog, contacto con formulario y legales |
-| 5 Panel admin | En curso: inicio de sesión, **Productos** (crear, editar, eliminar; enlace, banners de escritorio y móvil, categorías de Plataforma 365), **Control remoto** (qué producto abre cada botón), **Lo que construimos** (categorías y servicios), **Contacto y redes** (texto y enlace de los botones de WhatsApp y «Hablemos desde Bogotá», Instagram y TikTok). Faltan juegos, blog, clientes, mensajes, biblioteca de imágenes y SEO |
+| 5 Panel admin | En curso. Ya administrable: **orden y visibilidad de las secciones**, **textos y botones** de cada sección (menú, portada, Plataforma 365, juego, tres pasos con pasos editables, contacto, pie y el juego del pie), **productos** (con enlace, banners de escritorio y móvil y enlace del clic en el banner), **control remoto**, **Lo que construimos**, **clientes** (logo, nombre y reseña) y **redes sociales**. Cada bloque del panel se pliega y despliega. Faltan juegos, blog, mensajes, biblioteca de imágenes y SEO |
 | 6 Correo | Pendiente: necesita dominio verificado en Resend |
 | 7 a 10 | Pendientes |
 

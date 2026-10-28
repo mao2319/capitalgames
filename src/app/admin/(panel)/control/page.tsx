@@ -1,5 +1,6 @@
 import { PAD_BUTTONS, type PadKey } from "@/content/catalog";
 import { requireStaff } from "@/lib/admin";
+import { Collapsible } from "../../Collapsible";
 import { PadForm, type PadProduct } from "./PadForm";
 import styles from "../../admin.module.css";
 
@@ -24,7 +25,9 @@ export default async function PadPage() {
         que no tienen botón se ven igual con la cruceta y con la rotación automática. Cada producto trae su propio banner
         de escritorio y móvil: los cambias en <b>Productos</b>. Un producto en borrador no se muestra aunque tenga botón.
       </p>
-      <PadForm products={list} assigned={assigned} />
+      <Collapsible title="Botones del control" summary="Qué producto abre cada botón" defaultOpen>
+        <PadForm products={list} assigned={assigned} />
+      </Collapsible>
     </>
   );
 }
