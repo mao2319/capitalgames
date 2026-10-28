@@ -123,7 +123,7 @@
 .fold > summary:hover { background: rgba(243, 239, 228, 0.05); }
 .fold > summary:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
 .foldHead { display: grid; gap: 2px; flex: 1; min-width: 0; }
-.foldTitle { font-weight: 800; font-size: 1.05rem; overflow-wrap: anywhere; }
+.foldTitle { font-weight: 800; font-size: 1.05rem; overflow-wrap: anywhere; color: var(--accent, inherit); }
 .foldSummary { color: var(--paper-dim); font-size: 0.85rem; line-height: 1.4; overflow-wrap: anywhere; }
 .badge { flex: none; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: rgba(243, 239, 228, 0.1); color: var(--paper-dim); }
 .chevron { flex: none; width: 10px; height: 10px; border-right: 2.5px solid var(--paper-dim); border-bottom: 2.5px solid var(--paper-dim); transform: rotate(45deg); transition: transform 0.25s var(--ease); margin: -4px 4px 0 0; }
@@ -228,3 +228,10 @@
 .importRepos small { color: var(--paper-dim); }
 .checkRow { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
 .checkRow input { width: 22px; height: 22px; accent-color: var(--sun); flex: none; }
+
+/* Etiqueta de estado del proyecto. */
+.tone_production { background: rgba(61, 220, 151, 0.16); color: #3ddc97; }
+.tone_development { background: rgba(25, 181, 255, 0.16); color: #19b5ff; }
+.tone_planned { background: rgba(183, 148, 246, 0.16); color: #b794f6; }
+.tone_paused { background: rgba(245, 185, 66, 0.16); color: #f5b942; }
+.tone_retired { background: rgba(255, 143, 134, 0.16); color: #ff8f86; }

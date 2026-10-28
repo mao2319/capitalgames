@@ -132,7 +132,9 @@ export async function deleteProject(_: FormState, formData: FormData): Promise<F
 
 // ---------------------------------------------------------------- GitHub
 export type GithubReposResult = { ok: true; repos: GithubRepoItem[] } | { ok: false; message: string };
-export type GithubSyncResult = { ok: true; data: GithubData; syncedAt: string } | { ok: false; message: string };
+export type GithubSyncResult =
+  | { ok: true; data: GithubData; syncedAt: string; stack: ScanResult["stack"] | null; evidence: ScanResult["evidence"] }
+  | { ok: false; message: string };
 
 /** Repositorios de una cuenta de GitHub, para elegir los del proyecto. */
 export async function listGithubRepos(account: string): Promise<GithubReposResult> {
@@ -171,8 +173,24 @@ export async function syncProjectGithub(id: string, account: string, repos: { ur
       .update({ github_account: data.account.login, repos: saved, github_data: data, github_synced_at: syncedAt })
       .eq("id", id);
     if (error) return { ok: false, message: "Se consultó GitHub pero no se pudo guardar en la ficha." };
+
+    // Al sincronizar también se deducen las tecnologías; las nuevas se crean y se marcan en la ficha (mejor esfuerzo).
+    let scanned: ScanResult | null = null;
+    try {
+      scanned = await scanStack(login, names.map((name) => ({ name })));
+      const { data: cur } = await supabase.from("projects").select("frontend,backend,databases,email_services,deploy_platforms").eq("id", id).single();
+      if (cur) {
+        const union = (a: string[], b: string[]) => [...new Set([...a, ...b])];
+        await supabase.from("projects").update({
+          frontend: union(cur.frontend, scanned.stack.frontend), backend: union(cur.backend, scanned.stack.backend),
+          databases: union(cur.databases, scanned.stack.databases), email_services: union(cur.email_services, scanned.stack.email_services),
+          deploy_platforms: union(cur.deploy_platforms, scanned.stack.deploy_platforms),
+        }).eq("id", id);
+      }
+    } catch { /* sin permiso de contenido o sin cupo: la sincronización de datos igual quedó guardada */ }
+
     revalidatePath("/admin/proyectos");
-    return { ok: true, data, syncedAt };
+    return { ok: true, data, syncedAt, stack: scanned?.stack ?? null, evidence: scanned?.evidence ?? [] };
   } catch (e) {
     return { ok: false, message: e instanceof GithubError ? e.message : "No se pudo consultar GitHub." };
   }

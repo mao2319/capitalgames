@@ -59,6 +59,8 @@ const TEXT: { file: RegExp; rules: [RegExp, Rule][] }[] = [
   { file: /(^|\/)(pom\.xml|build\.gradle(\.kts)?)$/i, rules: [
     [/spring-boot/i, { key: "backend", tech: "Java / Spring" }],
     [/com\.android\.(application|library)/i, { key: "frontend", tech: "Android (Kotlin/Java)" }],
+    [/org\.jetbrains\.kotlin|kotlin\(/i, { key: "frontend", tech: "Kotlin" }], [/compose/i, { key: "frontend", tech: "Jetpack Compose" }],
+    [/androidx\.room|room-runtime/i, { key: "databases", tech: "Room" }],
     [/postgresql/i, { key: "databases", tech: "PostgreSQL" }], [/mysql/i, { key: "databases", tech: "MySQL" }],
     [/firebase/i, { key: "databases", tech: "Firebase" }], [/mongodb/i, { key: "databases", tech: "MongoDB" }],
   ] },
@@ -86,6 +88,41 @@ const PRESENCE: [RegExp, Rule][] = [
   [/(^|\/)(main|app)\.py$|(^|\/)manage\.py$/i, { key: "backend", tech: "Python" }],
 ];
 
+/** Lenguajes de GitHub (desde este porcentaje) -> tecnología. Lo que no esté en las opciones se crea y se marca al detectarse. */
+const MIN_LANGUAGE = 10;
+const LANGUAGE: Record<string, Rule> = {
+  Swift: { key: "frontend", tech: "Swift" }, Kotlin: { key: "frontend", tech: "Kotlin" }, "Objective-C": { key: "frontend", tech: "Objective-C" },
+  Dart: { key: "frontend", tech: "Dart" }, JavaScript: { key: "frontend", tech: "JavaScript" }, TypeScript: { key: "frontend", tech: "TypeScript" },
+  Python: { key: "backend", tech: "Python" }, Go: { key: "backend", tech: "Go" }, "C#": { key: "backend", tech: "C# / .NET" },
+  PHP: { key: "backend", tech: "PHP" }, Ruby: { key: "backend", tech: "Ruby" }, Rust: { key: "backend", tech: "Rust" },
+};
+
+/** Palabras en la descripción y los temas (topics) del repositorio -> tecnología. */
+const KEYWORDS: [RegExp, Rule][] = [
+  [/swiftui/i, { key: "frontend", tech: "SwiftUI" }], [/uikit/i, { key: "frontend", tech: "UIKit" }],
+  [/jetpack\s*compose|compose multiplatform/i, { key: "frontend", tech: "Jetpack Compose" }],
+  [/\bkotlin\b/i, { key: "frontend", tech: "Kotlin" }], [/\bswift\b/i, { key: "frontend", tech: "Swift" }],
+  [/flutter/i, { key: "frontend", tech: "Flutter" }], [/react[ -]native/i, { key: "frontend", tech: "React Native" }],
+  [/swiftdata/i, { key: "databases", tech: "SwiftData" }], [/core\s*data/i, { key: "databases", tech: "Core Data" }],
+  [/cloudkit/i, { key: "databases", tech: "CloudKit" }], [/supabase/i, { key: "databases", tech: "Supabase" }],
+  [/firebase/i, { key: "databases", tech: "Firebase" }], [/\bsqlite\b/i, { key: "databases", tech: "SQLite" }],
+];
+
+/** Archivos de código de entrada (apps de iOS y Android) cuyas importaciones delatan la tecnología. */
+const SOURCE_FILE = /(^|\/)[^/]*(App|ContentView|MainActivity)\.(swift|kt)$/;
+const SOURCE: { file: RegExp; rules: [RegExp, Rule][] }[] = [
+  { file: /\.swift$/, rules: [
+    [/import SwiftUI/, { key: "frontend", tech: "SwiftUI" }], [/import UIKit/, { key: "frontend", tech: "UIKit" }],
+    [/import SwiftData/, { key: "databases", tech: "SwiftData" }], [/import CoreData/, { key: "databases", tech: "Core Data" }],
+    [/import CloudKit/, { key: "databases", tech: "CloudKit" }], [/import Supabase/, { key: "databases", tech: "Supabase" }],
+    [/import Firebase/, { key: "databases", tech: "Firebase" }],
+  ] },
+  { file: /\.kt$/, rules: [
+    [/androidx\.compose/, { key: "frontend", tech: "Jetpack Compose" }], [/androidx\.room/, { key: "databases", tech: "Room" }],
+    [/supabase/i, { key: "databases", tech: "Supabase" }], [/com\.google\.firebase/, { key: "databases", tech: "Firebase" }],
+  ] },
+];
+
 type Tree = { tree: { path: string; type: string; size?: number }[]; truncated: boolean };
 
 /** Archivos de configuración que vale la pena leer: package.json y compañía, a poca profundidad (la raíz y uno o dos niveles). */
@@ -95,7 +132,10 @@ function manifests(paths: string[]) {
     .sort((a, b) => a.split("/").length - b.split("/").length).slice(0, MAX_FILES);
 }
 
-async function scanRepo(owner: string, repo: string, branch: string): Promise<{ hits: Hit[]; truncated: boolean }> {
+type RepoInfo = { default_branch: string; description: string | null; topics?: string[] };
+
+async function scanRepo(owner: string, repo: string, info: RepoInfo): Promise<{ hits: Hit[]; truncated: boolean }> {
+  const branch = info.default_branch;
   const t = await gh<Tree>(`/repos/${owner}/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
   const files = t.tree.filter((n) => n.type === "blob");
   const paths = files.map((n) => n.path);
@@ -127,6 +167,40 @@ async function scanRepo(owner: string, repo: string, branch: string): Promise<{ 
     }
     for (const t of TEXT) if (t.file.test(f.p)) for (const [re, rule] of t.rules) if (re.test(f.text)) hits.push({ ...rule, file: f.p });
   }
+
+  // Archivos de entrada de apps móviles (App.swift, ContentView.swift, MainActivity.kt…).
+  const sources = paths.filter((p) => p.split("/").length <= 6 && SOURCE_FILE.test(p) && (sizeOf.get(p) ?? 0) <= MAX_BYTES).slice(0, 3);
+  const code = await Promise.all(sources.map(async (p) => {
+    try { return { p, text: await gh<string>(`/repos/${owner}/${repo}/contents/${p.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(branch)}`, true) }; }
+    catch { return null; }
+  }));
+  for (const f of code) {
+    if (!f) continue;
+    for (const g of SOURCE) if (g.file.test(f.p)) for (const [re, rule] of g.rules) if (re.test(f.text)) hits.push({ ...rule, file: f.p });
+  }
+
+  // Descripción y temas del repositorio.
+  const about = `${info.description ?? ""} ${(info.topics ?? []).join(" ")}`;
+  for (const [re, rule] of KEYWORDS) if (re.test(about)) hits.push({ ...rule, file: "descripción del repositorio" });
+
+  // Lenguajes que informa GitHub (por ejemplo Swift 89 % · Python 11 %).
+  const languages = await gh<Record<string, number>>(`/repos/${owner}/${repo}/languages`).catch(() => ({}) as Record<string, number>);
+  const total = Object.values(languages).reduce((a, b) => a + b, 0) || 1;
+  const isAndroid = hits.some((h) => h.tech === "Android (Kotlin/Java)");
+  for (const [lang, bytes] of Object.entries(languages)) {
+    const percent = Math.round((bytes / total) * 100);
+    if (percent < MIN_LANGUAGE) continue;
+    const rule = lang === "Java" ? ({ key: isAndroid ? "frontend" : "backend", tech: "Java" } as Rule) : LANGUAGE[lang];
+    if (rule) hits.push({ ...rule, file: `lenguaje ${lang} ${percent}%` });
+  }
+  // Swift, SwiftUI o UIKit significan una app de iOS aunque el proyecto de Xcode no se vea (por ejemplo, si se genera con XcodeGen).
+  if (!hits.some((h) => h.tech === "iOS (Swift)") && hits.some((h) => ["Swift", "SwiftUI", "UIKit"].includes(h.tech))) {
+    hits.push({ key: "frontend", tech: "iOS (Swift)", file: "código Swift" });
+  }
+  // Kotlin con Compose o con plugin de Android, igual para Android.
+  if (!hits.some((h) => h.tech === "Android (Kotlin/Java)") && hits.some((h) => h.tech === "Jetpack Compose")) {
+    hits.push({ key: "frontend", tech: "Android (Kotlin/Java)", file: "Jetpack Compose" });
+  }
   return { hits, truncated: t.truncated };
 }
 
@@ -136,8 +210,8 @@ export async function scanStack(owner: string, repos: { name: string }[]): Promi
   const evidence: Evidence[] = [];
   let truncated = false;
   const results = await Promise.all(repos.map(async (r) => {
-    const info = await gh<{ default_branch: string }>(`/repos/${owner}/${r.name}`);
-    return { r, x: await scanRepo(owner, r.name, info.default_branch) };
+    const info = await gh<RepoInfo>(`/repos/${owner}/${r.name}`);
+    return { r, x: await scanRepo(owner, r.name, info) };
   }));
   for (const { r, x } of results) {
     truncated ||= x.truncated;

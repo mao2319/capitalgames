@@ -53,7 +53,7 @@ export default async function ProjectsPage() {
       ) : (
         <div className={styles.cards}>
           {rows.map((p) => (
-            <Collapsible key={p.id} title={p.name} summary={stackSummary(p)} badge={statusLabel(p.status)}>
+            <Collapsible key={p.id} title={p.name} summary={stackSummary(p)} badge={statusLabel(p.status)} tone={p.status}>
               <ProjectForm project={p} products={products.data} />
             </Collapsible>
           ))}

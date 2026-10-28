@@ -36,6 +36,16 @@ export type ProjectRow = {
   admins: RowItem[];
   notes: string | null;
 };
+/** Un color por sección de la ficha, para distinguirlas de un vistazo. */
+const SECTION_COLOR = {
+  codigo: "#19b5ff",
+  tecnologias: "#3ddc97",
+  domains: "#f5b942",
+  db_users: "#ff8f86",
+  admin_modules: "#b794f6",
+  admins: "#5eead4",
+} as const;
+
 export type ProductOption = { id: string; name: string };
 
 export function ProjectForm({ project, products }: { project?: ProjectRow; products: ProductOption[] }) {
@@ -108,7 +118,14 @@ export function ProjectForm({ project, products }: { project?: ProjectRow; produ
           </label>
         </div>
 
-        <Collapsible title="Tecnologías" summary="Frontend, backend, base de datos, correos y deploy" nested>
+        <Collapsible title="Código" accent={SECTION_COLOR.codigo} summary={`${(p?.repos ?? []).length} repositorio${(p?.repos ?? []).length === 1 ? "" : "s"} · conexión con GitHub`} nested>
+          <GithubSection
+            projectId={p?.id} initialAccount={p?.github_account ?? ""} initialRepos={p?.repos ?? []}
+            initialData={p?.github_data ?? null} initialSyncedAt={p?.github_synced_at ?? null} onDetected={addDetected}
+          />
+        </Collapsible>
+
+        <Collapsible title="Tecnologías" accent={SECTION_COLOR.tecnologias} summary="Frontend, backend, base de datos, correos y deploy" nested>
           {STACK_KEYS.map((k) => (
             <TechPicker key={k} name={k} label={STACK_LABEL[k]} options={STACK_OPTIONS[k]} selected={stack[k]} onChange={(next) => setStack((c) => ({ ...c, [k]: next }))} />
           ))}
@@ -122,16 +139,9 @@ export function ProjectForm({ project, products }: { project?: ProjectRow; produ
           )}
         </Collapsible>
 
-        <Collapsible title="Código" summary={`${(p?.repos ?? []).length} repositorio${(p?.repos ?? []).length === 1 ? "" : "s"} · conexión con GitHub`} nested>
-          <GithubSection
-            projectId={p?.id} initialAccount={p?.github_account ?? ""} initialRepos={p?.repos ?? []}
-            initialData={p?.github_data ?? null} initialSyncedAt={p?.github_synced_at ?? null} onDetected={addDetected}
-          />
-        </Collapsible>
-
         {(Object.keys(ROW_LISTS) as RowListKey[]).map((k) => (
           <Collapsible
-            key={k} nested title={ROW_LISTS[k].title}
+            key={k} nested title={ROW_LISTS[k].title} accent={SECTION_COLOR[k]}
             summary={`${(p?.[k] ?? []).length} registrado${(p?.[k] ?? []).length === 1 ? "" : "s"}`}
           >
             <RowsEditor name={k} initial={p?.[k] ?? []} />

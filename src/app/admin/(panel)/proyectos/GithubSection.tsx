@@ -92,7 +92,11 @@ export function GithubSection({
     if (!res.ok) return setMessage({ ok: false, text: res.message });
     setData(res.data); setSyncedAt(res.syncedAt);
     setRepos((list) => list.map((r, i) => ({ ...r, url: res.data.repos[i]?.url ?? r.url })));
-    setMessage({ ok: true, text: "Sincronizado con GitHub y guardado en la ficha." });
+    const added = res.stack ? onDetected(res.stack, res.evidence) : 0;
+    setMessage({
+      ok: true,
+      text: `Sincronizado con GitHub y guardado en la ficha.${res.stack ? ` Tecnologías detectadas: ${added} nueva${added === 1 ? "" : "s"} marcada${added === 1 ? "" : "s"} (revisa «Tecnologías» y guarda).` : ""}`,
+    });
   }
 
   async function scan() {
