@@ -34,6 +34,10 @@ export class SpaceGame {
   private ship: Vec = { x: 0, y: 0 };
   private target: Vec | null = null;
   private moveDir: -1 | 0 | 1 = 0;
+  /** Táctil: posición horizontal a la que el dedo lleva la nave (null si no hay dedo arrastrando). */
+  private dragX: number | null = null;
+  /** Hasta que el jugador arrastre por primera vez, se dibujan flechas que indican que la nave se puede mover. */
+  private movedByTouch = false;
   private firing = false;
   private overLink = false;
 
@@ -69,6 +73,9 @@ export class SpaceGame {
 
   setPointer(p: Vec | null) { this.target = p; }
   setMove(dir: -1 | 0 | 1) { this.moveDir = dir; }
+  /** Posición horizontal actual de la nave (para arrastrarla con el dedo en relación a donde está). */
+  get shipX() { return this.ship.x; }
+  setDragX(x: number | null) { this.dragX = x; if (x !== null) this.movedByTouch = true; }
   setFiring(on: boolean) { this.firing = on; }
   setOverLink(v: boolean) { this.overLink = v; }
 
@@ -117,7 +124,12 @@ export class SpaceGame {
     // La nave sigue al puntero (computador) o se mueve con los botones (táctil).
     const margin = 18;
     if (this.touch) {
-      this.ship.x = Math.max(margin, Math.min(this.w - margin, this.ship.x + this.moveDir * 360 * dt));
+      if (this.dragX !== null) {
+        const k = 1 - Math.pow(0.00001, dt);
+        this.ship.x += (Math.max(margin, Math.min(this.w - margin, this.dragX)) - this.ship.x) * k;
+      } else {
+        this.ship.x = Math.max(margin, Math.min(this.w - margin, this.ship.x + this.moveDir * 360 * dt));
+      }
       this.ship.y = this.shipRestY();
     } else if (this.target) {
       const k = 1 - Math.pow(0.0005, dt);
@@ -230,7 +242,25 @@ export class SpaceGame {
 
     if (!this.over && !(this.invuln > 0 && Math.floor(this.t * 12) % 2 === 0)) this.drawShip(this.ship.x, this.ship.y, this.overLink ? 0.35 : 1);
 
+    if (this.touch && !this.movedByTouch && !this.over) this.drawSwipeHint();
+
     this.drawHud();
+  }
+
+  /** Dos flechas que laten a los lados de la nave: invitan a deslizar el dedo para moverla. */
+  private drawSwipeHint() {
+    const c = this.ctx;
+    const pulse = (Math.sin(this.t * 4) + 1) / 2;
+    const gap = 40 + pulse * 10, x = this.ship.x, y = this.ship.y - 2;
+    c.save();
+    c.globalAlpha = 0.45 + pulse * 0.5; c.strokeStyle = NEON; c.lineWidth = 3; c.lineCap = "round"; c.lineJoin = "round";
+    c.shadowColor = NEON; c.shadowBlur = 8;
+    for (const dir of [-1, 1]) {
+      const ax = x + dir * gap;
+      c.beginPath(); c.moveTo(ax - dir * 6, y - 11); c.lineTo(ax + dir * 6, y); c.lineTo(ax - dir * 6, y + 11); c.stroke();
+      c.beginPath(); c.moveTo(ax - dir * 18, y - 11); c.lineTo(ax - dir * 6, y); c.lineTo(ax - dir * 18, y + 11); c.stroke();
+    }
+    c.restore();
   }
 
   private drawShip(x: number, y: number, alpha: number, scale = 1) {

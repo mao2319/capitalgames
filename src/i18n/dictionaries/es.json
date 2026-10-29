@@ -102,7 +102,7 @@
     "location": "Bogotá DC, Colombia",
     "game": {
       "hint": "Mueve el mouse para pilotar la nave y haz clic para disparar a los meteoros y a las naves.",
-      "hintTouch": "Usa los botones para mover la nave y disparar.",
+      "hintTouch": "Desliza el dedo para mover la nave y toca Disparar.",
       "score": "Puntos",
       "over": "Fin del juego",
       "again": "Haz clic para jugar de nuevo",

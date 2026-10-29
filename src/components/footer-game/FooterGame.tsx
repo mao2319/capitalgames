@@ -84,9 +84,31 @@ export function FooterGame({ enabled, labels, children }: { enabled: boolean; la
       if ((e.target as Element).closest("a, button")) return;
       game.fire();
     };
+    // Táctil: se desliza el dedo de lado a lado para mover la nave (sin tocar los botones ni los enlaces).
+    // La nave se mueve lo mismo que el dedo, así no queda tapada por él.
+    let drag: { id: number; startX: number; shipX: number } | null = null;
+    const onTouchDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" || drag || (e.target as Element).closest("a, button")) return;
+      drag = { id: e.pointerId, startX: e.clientX, shipX: game.shipX };
+    };
+    const onTouchMove = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      game.setDragX(drag.shipX + (e.clientX - drag.startX));
+    };
+    const onTouchEnd = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null;
+      game.setDragX(null);
+    };
     const onHidden = () => { if (document.hidden) game.stop(); };
     footer.addEventListener("pointermove", onMove);
     footer.addEventListener("pointerdown", onDown);
+    if (touch) {
+      footer.addEventListener("pointerdown", onTouchDown);
+      footer.addEventListener("pointermove", onTouchMove);
+      footer.addEventListener("pointerup", onTouchEnd);
+      footer.addEventListener("pointercancel", onTouchEnd);
+    }
     document.addEventListener("visibilitychange", onHidden);
 
     return () => {
@@ -98,6 +120,10 @@ export function FooterGame({ enabled, labels, children }: { enabled: boolean; la
       visible.disconnect();
       footer.removeEventListener("pointermove", onMove);
       footer.removeEventListener("pointerdown", onDown);
+      footer.removeEventListener("pointerdown", onTouchDown);
+      footer.removeEventListener("pointermove", onTouchMove);
+      footer.removeEventListener("pointerup", onTouchEnd);
+      footer.removeEventListener("pointercancel", onTouchEnd);
       document.removeEventListener("visibilitychange", onHidden);
     };
   }, [playable, touch, labels.score, labels.over, labels.again, labels.againTouch]);
@@ -134,20 +160,10 @@ export function FooterGame({ enabled, labels, children }: { enabled: boolean; la
       {playable && touch && (
         <div ref={controlsRef} className={`${styles.controls} ${active ? styles.on : ""}`} role="group" aria-label={labels.fire}>
           <button
-            type="button" className={styles.ctl} aria-label={labels.left}
-            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); gameRef.current?.setMove(-1); }}
-            onPointerUp={() => gameRef.current?.setMove(0)} onPointerCancel={() => gameRef.current?.setMove(0)}
-          >◀</button>
-          <button
             type="button" className={`${styles.ctl} ${styles.fireBtn}`} aria-label={labels.fire}
             onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); gameRef.current?.setFiring(true); gameRef.current?.fire(); }}
             onPointerUp={() => gameRef.current?.setFiring(false)} onPointerCancel={() => gameRef.current?.setFiring(false)}
           >{labels.fire}</button>
-          <button
-            type="button" className={styles.ctl} aria-label={labels.right}
-            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); gameRef.current?.setMove(1); }}
-            onPointerUp={() => gameRef.current?.setMove(0)} onPointerCancel={() => gameRef.current?.setMove(0)}
-          >▶</button>
         </div>
       )}
 

@@ -102,7 +102,7 @@
     "location": "Bogotá DC, Colombia",
     "game": {
       "hint": "Move the mouse to fly the ship and click to shoot meteors and enemy ships.",
-      "hintTouch": "Use the buttons to move the ship and shoot.",
+      "hintTouch": "Slide your finger to move the ship and tap Fire.",
       "score": "Score",
       "over": "Game over",
       "again": "Click to play again",

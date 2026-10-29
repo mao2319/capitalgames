@@ -12,7 +12,7 @@
 }
 
 /* Con el juego activo el pie de página gana altura para tener espacio de vuelo. */
-.footer[data-game="true"] { min-height: clamp(380px, 58vh, 560px); }
+.footer[data-game="true"] { min-height: clamp(380px, 58vh, 560px); touch-action: pan-y; }
 
 /* El mouse es la nave: el cursor se oculta, salvo sobre los enlaces. */
 .footer[data-playing="true"] { cursor: none; }
@@ -46,10 +46,10 @@
   touch-action: none; -webkit-touch-callout: none; cursor: pointer;
 }
 .ctl:active { background: var(--sun); color: var(--deep); border-color: var(--sun); }
-.fireBtn { flex: 1; max-width: 200px; font-size: 1.05rem; background: var(--sun); color: var(--deep); border-color: var(--sun); }
+.fireBtn { flex: 1; max-width: 280px; min-height: 72px; font-size: 1.15rem; background: var(--sun); color: var(--deep); border-color: var(--sun); }
 .fireBtn:active { background: #fff; }
 
 @media (max-width: 860px) {
   .footer[data-game="true"] { min-height: 440px; }
-  .hint { top: 56px; }
+  .hint { top: 56px; padding: 0 60px 0 var(--gutter); }
 }
