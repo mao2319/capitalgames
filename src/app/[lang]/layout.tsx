@@ -4,6 +4,7 @@ import { lang } from "next/root-params";
 import "../globals.css";
 import { Footer } from "@/components/Footer";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
+import { GoogleTagsBody, GoogleTagsHead } from "@/components/GoogleTags";
 import { Header } from "@/components/Header";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary, getDictionaryFor } from "@/i18n/dictionaries";
@@ -13,7 +14,8 @@ import { SECTION_ANCHORS, type SectionId } from "@/content/editable";
 import { getClients } from "@/lib/clients";
 import { listPages, pathOf } from "@/lib/pages";
 import { featuredGame, getHomeData } from "@/lib/products";
-import { getSiteSettings, layoutOf, loc, plain, socialsOf } from "@/lib/settings";
+import { getSiteSettings, layoutOf, loc, socialsOf } from "@/lib/settings";
+import { trackingOf } from "@/lib/tracking";
 import { SITE } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -24,13 +26,13 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const { lang: current } = await params;
   if (!hasLocale(current)) return {};
   const [t, settings] = await Promise.all([getDictionaryFor(current), getSiteSettings()]);
-  const bing = plain(settings, "company", "bing_verification");
+  const { google, bing } = trackingOf(settings);
   return {
     metadataBase: new URL(SITE.url),
     title: { default: t.meta.title, template: `%s | ${SITE.name}` },
     description: t.meta.description,
     verification: {
-      google: plain(settings, "company", "google_verification") || undefined,
+      google,
       other: bing ? { "msvalidate.01": bing } : undefined,
     },
   };
@@ -41,6 +43,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   // Un "idioma" que no existe (/cualquier-archivo.txt) es un 404, no una página vacía.
   if (!locale || !hasLocale(locale)) notFound();
   const [t, settings, { products }, clients, pages] = await Promise.all([getDictionary(), getSiteSettings(), getHomeData(), getClients(), listPages(locale)]);
+
+  const { gtm, ga } = trackingOf(settings);
 
   // Menú: sigue el orden de las secciones de /admin y omite las ocultas (y el juego si no hay ninguno).
   const { order, hidden } = layoutOf(settings);
@@ -57,7 +61,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
 
   return (
     <html lang={locale} className={inter.variable}>
+      <head><GoogleTagsHead gtm={gtm} ga={ga} /></head>
       <body>
+        <GoogleTagsBody gtm={gtm} />
         <a className="skip" href="#main">{t.nav.skip}</a>
         <Header locale={locale} labels={t.nav} links={links} />
         <main id="main">{children}</main>

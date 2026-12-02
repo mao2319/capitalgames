@@ -153,8 +153,10 @@ export const COMPANY_SECTION: EditableSection = {
     { key: "founded", label: "Año de fundación", kind: "text", max: 10 },
     { key: "street", label: "Dirección (solo si quieres que sea pública)", kind: "text", max: 160 },
     { key: "same_as", label: "Otros perfiles oficiales, separados por espacios (LinkedIn, YouTube, Clutch, itch.io)", kind: "textarea", max: 1000 },
-    { key: "google_verification", label: "Código de Google Search Console", kind: "text", max: 120, hint: "Solo el valor de content de la etiqueta meta." },
-    { key: "bing_verification", label: "Código de Bing Webmaster", kind: "text", max: 120, hint: "Solo el valor de content de la etiqueta meta." },
+    { key: "google_verification", label: "Código de Google Search Console (etiqueta HTML)", kind: "text", max: 250, hint: "Pega la etiqueta meta completa o solo el valor de content." },
+    { key: "bing_verification", label: "Código de Bing Webmaster", kind: "text", max: 250, hint: "Pega la etiqueta meta completa o solo el valor de content." },
+    { key: "gtm_id", label: "Google Tag Manager: ID del contenedor", kind: "text", max: 30, hint: "Empieza por GTM-. Si Analytics ya está dentro de Tag Manager, deja vacío el campo de Analytics para no contar doble." },
+    { key: "ga_id", label: "Google Analytics: ID de medición", kind: "text", max: 30, hint: "Empieza por G-." },
   ],
 };
 
