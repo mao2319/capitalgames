@@ -1,7 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ext } from "@/components/ext";
 import { PAD_BUTTONS, SERVICE_COLORS, STEP_COLORS, type HomeProduct, type PadSlots } from "@/content/catalog";
+import { PAGE_UI } from "@/content/pages";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { HomeClient } from "@/lib/clients";
@@ -24,8 +26,8 @@ export function Services({ locale, t, raw, groups }: Props & { groups: ServiceGr
   const lead = loc(raw, "services_section", "lead", locale, t.services.lead);
   // Grupos y servicios de /admin > Lo que construimos; si la base no responde, el texto por defecto.
   const list = groups
-    ? groups.map((g) => ({ key: g.slug, title: g.name[locale], text: g.text[locale], items: g.items.map((i) => ({ key: i.slug, name: i.name[locale] })) }))
-    : t.services.groups.map((g) => ({ key: g.title, title: g.title, text: g.text, items: g.items.map((n) => ({ key: n, name: n })) }));
+    ? groups.map((g) => ({ key: g.slug, slug: g.slug, title: g.name[locale], text: g.text[locale], items: g.items.map((i) => ({ key: i.slug, name: i.name[locale] })) }))
+    : t.services.groups.map((g) => ({ key: g.title, slug: null, title: g.title, text: g.text, items: g.items.map((n) => ({ key: n, name: n })) }));
 
   return (
     <section className={styles.services} id="servicios" aria-labelledby="servicios-t">
@@ -37,7 +39,7 @@ export function Services({ locale, t, raw, groups }: Props & { groups: ServiceGr
         <div>
           {list.map((g, i) => (
             <div key={g.key} className={`${styles.group} rv`} style={color(SERVICE_COLORS[i % SERVICE_COLORS.length])}>
-              <h3>{g.title}</h3>
+              <h3>{g.slug ? <Link href={`/${locale}/servicios/${g.slug}`} className={styles.groupLink}>{g.title}</Link> : g.title}</h3>
               {g.text && <p>{g.text}</p>}
               <ul>
                 {g.items.map((item) => (
@@ -73,8 +75,8 @@ export function Platform({ locale, t, raw, products, slots }: Props & { products
               <h3>{category.name[locale]}</h3>
               <div>
                 {items.map((p) => (
+                  <div key={p.slug} className={styles.prodRow}>
                   <a
-                    key={p.slug}
                     className={styles.prod}
                     style={color(p.color)}
                     // Enlace editable en /admin; sin enlace, el botón abre WhatsApp con el producto ya escrito.
@@ -89,6 +91,8 @@ export function Platform({ locale, t, raw, products, slots }: Props & { products
                     </span>
                     <span className={styles.go} aria-hidden="true">→</span>
                   </a>
+                  <Link className={styles.info} href={`/${locale}/productos/${p.slug}`} aria-label={`${PAGE_UI[locale].more}: ${p.name}`}>{PAGE_UI[locale].more}</Link>
+                  </div>
                 ))}
               </div>
             </div>
@@ -129,6 +133,7 @@ export function Game({ locale, t, raw, products }: Props & { products: readonly 
           ) : (
             <a className="btn btn-sun" href="#contacto">{cta}</a>
           )}
+          <Link className={styles.gameInfo} href={`/${locale}/productos/${game.slug}`} aria-label={`${PAGE_UI[locale].more}: ${game.name}`}>{PAGE_UI[locale].more}</Link>
         </div>
       </div>
     </section>

@@ -1,3 +1,5 @@
+.pages { margin-left: -12px; display: flex; flex-wrap: wrap; gap: 0 8px; flex-basis: 100%; }
+.pages a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; }
 .links { display: flex; flex-wrap: wrap; gap: 0 8px; }
 /* Zona de clic amplia (≥44 px): durante el juego el puntero es una nave y es fácil fallar un enlace pequeño. */
 .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; margin: -11px 0; }

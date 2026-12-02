@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { z } from "zod";
-import { EDITABLE_SECTIONS, MAX_STEPS, SECTION_IDS, type Field } from "@/content/editable";
+import { COMPANY_SECTION, EDITABLE_SECTIONS, MAX_STEPS, SECTION_IDS, type Field } from "@/content/editable";
 import { requireStaff } from "@/lib/admin";
 import { SETTINGS_TAG } from "@/lib/settings";
 import type { FormState } from "./actions";
@@ -38,7 +38,7 @@ export async function saveContent(_: FormState, formData: FormData): Promise<For
   const { supabase, role } = await requireStaff();
   if (role !== "admin") return NOT_ADMIN;
 
-  const def = EDITABLE_SECTIONS.find((s) => s.key === formData.get("section"));
+  const def = [...EDITABLE_SECTIONS, COMPANY_SECTION].find((s) => s.key === formData.get("section"));
   if (!def) return { ok: false, message: "Sección no válida." };
 
   // Se arma el valor campo por campo; lo que no se toca se conserva.

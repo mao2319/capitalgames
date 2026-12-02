@@ -6,7 +6,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 
 export const SETTINGS_TAG = "settings";
 
-const KEYS = ["layout", "nav", "hero", "platform", "game", "process", "clients", "contact", "footer", "social", "services_section"] as const;
+const KEYS = ["layout", "nav", "hero", "platform", "game", "process", "clients", "contact", "footer", "social", "services_section", "company"] as const;
 export type SettingKey = (typeof KEYS)[number];
 /** Contenido editable en /admin: una entrada por sección (jsonb de site_settings). */
 export type Raw = Partial<Record<SettingKey, Record<string, unknown>>>;

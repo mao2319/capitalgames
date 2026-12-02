@@ -19,8 +19,13 @@
 .cats { margin-top: clamp(40px, 7vw, 80px); }
 .catRow { display: grid; grid-template-columns: minmax(120px, 2fr) minmax(0, 10fr); gap: clamp(16px, 4vw, 56px); padding: 28px 0; border-top: 1px solid rgba(243, 239, 228, 0.22); }
 .catRow > h3 { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper-dim); }
-.prod { display: flex; align-items: center; gap: 20px; padding: 20px 0; text-decoration: none; border-bottom: 1px solid rgba(243, 239, 228, 0.1); transition: padding-left 0.35s var(--ease); }
-.prod:last-child { border-bottom: 0; }
+.prod { display: flex; align-items: center; gap: 20px; padding: 20px 0; text-decoration: none; transition: padding-left 0.35s var(--ease); }
+.prodRow { border-bottom: 1px solid rgba(243, 239, 228, 0.1); }
+.prodRow:last-child { border-bottom: 0; }
+.info { display: inline-flex; align-items: center; min-height: 44px; margin: -14px 0 8px calc(clamp(38px, 5vw, 54px) + 20px); color: var(--paper-dim); text-underline-offset: 4px; }
+.gameInfo { display: inline-flex; align-items: center; min-height: 48px; margin-left: 20px; text-underline-offset: 4px; }
+.info:hover, .gameInfo:hover { color: #fff; }
+.groupLink { display: inline-block; padding: 6px 0; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .prod:hover { padding-left: 12px; }
 .key { flex: none; width: clamp(38px, 5vw, 54px); aspect-ratio: 1; border-radius: 50%; background: var(--c); color: #0a0e28; display: grid; place-items: center; font-weight: 800; font-size: clamp(1rem, 2vw, 1.35rem); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5); }
 .prod b { display: block; font-size: clamp(1.15rem, 2.6vw, 1.9rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; }

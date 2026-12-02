@@ -142,6 +142,22 @@ export const EDITABLE_SECTIONS: EditableSection[] = [
   },
 ];
 
+/** Datos de la empresa para buscadores y agentes de IA. Se editan en /admin > Páginas y SEO. */
+export const COMPANY_SECTION: EditableSection = {
+  key: "company",
+  title: "Datos de la empresa",
+  description: "Lo que leen Google y los asistentes de IA sobre la empresa. Lo vacío no se publica.",
+  fields: [
+    { key: "definition", label: "Definición en 1 o 2 frases: qué es, dónde está, qué hace y para quién", kind: "textarea", bilingual: true, max: 500 },
+    { key: "legal_name", label: "Razón social", kind: "text", max: 120 },
+    { key: "founded", label: "Año de fundación", kind: "text", max: 10 },
+    { key: "street", label: "Dirección (solo si quieres que sea pública)", kind: "text", max: 160 },
+    { key: "same_as", label: "Otros perfiles oficiales, separados por espacios (LinkedIn, YouTube, Clutch, itch.io)", kind: "textarea", max: 1000 },
+    { key: "google_verification", label: "Código de Google Search Console", kind: "text", max: 120, hint: "Solo el valor de content de la etiqueta meta." },
+    { key: "bing_verification", label: "Código de Bing Webmaster", kind: "text", max: 120, hint: "Solo el valor de content de la etiqueta meta." },
+  ],
+};
+
 export type Step = { title_es: string; title_en: string; text_es: string; text_en: string };
 export const MAX_STEPS = 6;
 

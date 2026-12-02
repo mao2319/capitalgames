@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/media/**" }],
   },
   partialPrefetching: true,
+  // Versión Markdown de cada página para agentes de IA: /es/nosotros.md, /en/index.md…
+  rewrites: async () => ({
+    beforeFiles: [{ source: "/:lang(es|en)/:path(.*)\\.md", destination: "/api/md/:lang/:path" }],
+    afterFiles: [], fallback: [],
+  }),
 };
 
 export default nextConfig;
