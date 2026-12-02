@@ -33,3 +33,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Deploy
         run: npx --yes vercel@62.2.0 deploy --prod --yes --token "$VERCEL_TOKEN"
+      # Avisa a Bing y demás buscadores de IndexNow que el sitio cambió. Si falla, el deploy igual queda hecho.
+      - name: Avisar a IndexNow
+        continue-on-error: true
+        run: node scripts/indexnow.mjs

@@ -210,7 +210,7 @@ Home con hero orbital, páginas de servicios y productos, contacto con Resend, a
 ## Infraestructura
 
 - **Código:** https://github.com/mao2319/capitalgames (rama `main`; cada push despliega).
-- **Sitio:** https://capitalgames.vercel.app (proyecto `capital-games/capitalgames` en Vercel, plan Hobby).
+- **Sitio:** https://capitalgamescolombia.com (provisional, redirige: https://capitalgames.vercel.app) (proyecto `capital-games/capitalgames` en Vercel, plan Hobby).
 - **Base de datos:** Supabase `portalcapitalgames` (`meaqxggfisnpylqdesql`).
 - **Administrador:** `/admin`, usuario `mauricio.campos.oviedo@gmail.com`. La clave se guarda solo en `.env.local` y se crea con `npm run admin:create`.
 - **Vínculos de producto, banners, control remoto, botones de contacto, redes y servicios:** todo se edita en `/admin`. Las imágenes se suben al bucket público `media` de Supabase Storage (carpeta `products/`).
