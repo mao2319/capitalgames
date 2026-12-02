@@ -90,7 +90,7 @@ export const GAMES = {
     guide: "c: categoría (geography, history, science, art, sports, entertainment) · es/en: pregunta · oes/oen: 3 opciones · a: posición de la correcta (0-2). La app baraja las opciones.",
   },
   millionaire: {
-    title: "Camino al millón", items: "preguntas", schema: millionaireSchema, defaults: millionaire,
+    title: "Rumbo al billón", items: "preguntas", schema: millionaireSchema, defaults: millionaire,
     count: (d: z.infer<typeof millionaireSchema>) => d.questions.length,
     guide: "t: dificultad 1 (fácil), 2 (media) o 3 (difícil); cada partida usa 5 de cada nivel · 4 opciones · a: 0-3.",
   },
@@ -110,7 +110,7 @@ export const GAMES = {
     guide: "e: emoji · nes/nen: nombres aceptados · h: dónde vive · f: qué come · s: sonido · x: dato curioso. Cada pista va como [español, inglés].",
   },
   films: {
-    title: "Film Quiz", items: "películas", schema: filmsSchema, defaults: films,
+    title: "Adivina la película", items: "películas", schema: filmsSchema, defaults: films,
     count: (d: z.infer<typeof filmsSchema>) => d.films.length,
     guide: "es/en: título · q: búsqueda en Apple Music para el avance de la banda sonora (canción + artista) · e: emoji.",
   },
