@@ -156,6 +156,24 @@ check("slug repetido se rechaza", !!r.error, r.error ?? "");
 r = await as("authenticated", admin, "delete from public.projects where slug = 'prueba' returning id");
 check("admin elimina un proyecto", r.rows?.length === 1, r.error ?? "");
 
+// Contenido de los juegos de Lets Go MyCar
+r = await as("anon", null, "insert into public.letsgo_knowledge (name, data) values ('trivia', '{}'::jsonb) returning name");
+check("anon NO publica contenido de juegos", !!r.error || !r.rows?.length, r.error ?? "");
+r = await as("authenticated", plain, "insert into public.letsgo_knowledge (name, data) values ('trivia', '{}'::jsonb) returning name");
+check("usuario sin rol NO publica contenido de juegos", !!r.error || !r.rows?.length, r.error ?? "");
+r = await as("authenticated", editor, "insert into public.letsgo_knowledge (name, version, data) values ('trivia', 2, '{\"questions\":[]}'::jsonb) returning name");
+check("editor publica contenido de juegos", r.rows?.length === 1, r.error ?? "");
+r = await as("authenticated", editor, "update public.letsgo_knowledge set version = 3 where name = 'trivia' returning version");
+check("editor sube la versión", r.rows?.[0]?.version === 3, r.error ?? "");
+r = await as("anon", null, "select version from public.letsgo_knowledge where name = 'trivia'");
+check("anon lee el contenido de juegos", r.rows?.[0]?.version === 3, JSON.stringify(r));
+r = await as("authenticated", editor, "insert into public.letsgo_knowledge (name, data) values ('poker', '{}'::jsonb) returning name");
+check("juego desconocido se rechaza", !!r.error, r.error ?? "");
+r = await as("authenticated", editor, "delete from public.letsgo_knowledge where name = 'trivia' returning name");
+check("editor NO borra contenido de juegos", !r.rows?.length, r.error ?? "");
+r = await as("authenticated", admin, "delete from public.letsgo_knowledge where name = 'trivia' returning name");
+check("admin borra contenido de juegos", r.rows?.length === 1, r.error ?? "");
+
 // updated_at
 await db.exec("update public.site_settings set value='{}'::jsonb where key='social'");
 r = await db.query("select updated_at > created_at as ok from (select updated_at, now() - interval '1 second' as created_at from public.site_settings where key='social') t");

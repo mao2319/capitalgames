@@ -8,6 +8,7 @@ Migraciones en `migrations/`, en orden:
 | `0002_rls.sql` | Reglas de seguridad a nivel de fila. |
 | `0003_storage.sql` | Bucket público `media` y sus reglas. |
 | `0004_seed_content.sql` | Categorías, 6 servicios, 5 productos, el juego, ajustes y SEO del home. |
+| `0017_letsgo_knowledge.sql` | Contenido de los juegos de voz de la app iOS Lets Go MyCar (lectura pública, escribe el equipo). |
 
 ## Quién puede qué
 

@@ -1,0 +1,140 @@
+import { CATEGORIES, TRAITS, type GameName } from "@/lib/letsgo-schema";
+
+/**
+ * Cómo se dibuja el formulario de cada juego de Lets Go MyCar en /admin/letsgo/<juego>.
+ * Cada juego es una lista de elementos (preguntas, personajes, animales…) con sus campos.
+ */
+export type FieldSpec =
+  | { kind: "text"; key: string; label: string; max?: number; wide?: boolean; placeholder?: string }
+  | { kind: "select"; key: string; label: string; options: { value: string | number; label: string }[]; numeric?: boolean }
+  | { kind: "list"; key: string; label: string; hint: string }
+  | { kind: "pair"; key: string; label: string }
+  | { kind: "options"; keyEs: string; keyEn: string; answerKey: string; count: number }
+  | { kind: "traits"; key: string; label: string; optional?: boolean };
+
+export type Item = Record<string, unknown>;
+
+export const GAME_EMOJI: Record<GameName, string> = {
+  trivia: "🎡", millionaire: "💰", hangman: "🪢", genie: "🔮", animals: "🐾", films: "🎬", ispy: "👀",
+};
+
+export type GameForm = {
+  listKey: string;
+  /** Nombre del elemento en singular ("pregunta", "personaje"…). */
+  noun: string;
+  /** Resumen de una línea en la lista. */
+  summary: (item: Item) => string;
+  fields: FieldSpec[];
+  blank: () => Item;
+};
+
+export const CATEGORY_LABELS: Record<(typeof CATEGORIES)[number], string> = {
+  geography: "Geografía", history: "Historia", science: "Ciencia", art: "Arte", sports: "Deportes", entertainment: "Entretenimiento",
+};
+
+export const TRAIT_LABELS: Record<(typeof TRAITS)[number], string> = {
+  real: "Persona real", female: "Mujer", alive: "Vive hoy", singer: "Cantante o músico", actor: "Actor o actriz",
+  athlete: "Deportista", soccer: "Fútbol", animated: "Animado", superpowers: "Superpoderes", disney: "Disney o Pixar",
+  latam: "América Latina", usa: "Estados Unidos", europe: "Europa", villain: "Villano", animal: "Animal",
+  historical: "Hace más de 100 años", scientist: "Científico o inventor", politician: "Gobernante o político",
+  videogame: "Videojuego", magic: "Usa magia", child: "Niño o niña", mask: "Máscara o traje",
+};
+
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+const first = (v: unknown) => (Array.isArray(v) && typeof v[0] === "string" ? v[0] : "");
+
+const lang = (key: string, label: string, max = 300): FieldSpec[] => [
+  { kind: "text", key, label: `${label} (español)`, max, wide: true },
+  { kind: "text", key: key === "es" ? "en" : key.replace(/es$/, "en"), label: `${label} (inglés)`, max, wide: true },
+];
+
+export const GAME_FORMS: Record<GameName, GameForm> = {
+  trivia: {
+    listKey: "questions",
+    noun: "pregunta",
+    summary: (i) => `${CATEGORY_LABELS[i.c as keyof typeof CATEGORY_LABELS] ?? "?"} · ${str(i.es)}`,
+    fields: [
+      { kind: "select", key: "c", label: "Categoría de la ruleta", options: CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABELS[c] })) },
+      ...lang("es", "Pregunta"),
+      { kind: "options", keyEs: "oes", keyEn: "oen", answerKey: "a", count: 3 },
+    ],
+    blank: () => ({ c: "geography", es: "", en: "", oes: ["", "", ""], oen: ["", "", ""], a: 0 }),
+  },
+  millionaire: {
+    listKey: "questions",
+    noun: "pregunta",
+    summary: (i) => `Nivel ${i.t} · ${str(i.es)}`,
+    fields: [
+      { kind: "select", key: "t", label: "Dificultad", numeric: true, options: [
+        { value: 1, label: "1 · Fácil (preguntas 1 a 5)" }, { value: 2, label: "2 · Media (6 a 10)" }, { value: 3, label: "3 · Difícil (11 a 15)" },
+      ] },
+      ...lang("es", "Pregunta"),
+      { kind: "options", keyEs: "oes", keyEn: "oen", answerKey: "a", count: 4 },
+    ],
+    blank: () => ({ t: 1, es: "", en: "", oes: ["", "", "", ""], oen: ["", "", "", ""], a: 0 }),
+  },
+  hangman: {
+    listKey: "categories",
+    noun: "categoría",
+    summary: (i) => `${str(i.es)} · ${Array.isArray(i.wes) ? i.wes.length : 0} palabras`,
+    fields: [
+      { kind: "text", key: "es", label: "Categoría (español)", max: 60 },
+      { kind: "text", key: "en", label: "Categoría (inglés)", max: 60 },
+      { kind: "list", key: "wes", label: "Palabras en español", hint: "Separadas por comas. Pueden llevar tildes y ñ." },
+      { kind: "list", key: "wen", label: "Palabras en inglés", hint: "Separadas por comas." },
+    ],
+    blank: () => ({ es: "", en: "", wes: [], wen: [] }),
+  },
+  genie: {
+    listKey: "characters",
+    noun: "personaje",
+    summary: (i) => str(i.n),
+    fields: [
+      { kind: "text", key: "n", label: "Nombre del personaje", max: 60, wide: true },
+      { kind: "traits", key: "y", label: "Rasgos que SÍ tiene" },
+      { kind: "traits", key: "m", label: "Rasgos dudosos (probablemente)", optional: true },
+    ],
+    blank: () => ({ n: "", y: [], m: [] }),
+  },
+  animals: {
+    listKey: "animals",
+    noun: "animal",
+    summary: (i) => `${str(i.e)} ${first(i.nes)}`,
+    fields: [
+      { kind: "text", key: "e", label: "Emoji", max: 16, placeholder: "🐯" },
+      { kind: "list", key: "nes", label: "Nombres aceptados en español", hint: "El primero es el que dice el asistente. Separa sinónimos con comas." },
+      { kind: "list", key: "nen", label: "Nombres aceptados en inglés", hint: "Separados por comas." },
+      { kind: "pair", key: "h", label: "Pista 1 · Dónde vive" },
+      { kind: "pair", key: "f", label: "Pista 2 · Qué come" },
+      { kind: "pair", key: "s", label: "Pista 3 · Qué sonido hace" },
+      { kind: "pair", key: "x", label: "Pista 4 · Dato curioso" },
+    ],
+    blank: () => ({ e: "", nes: [], nen: [], h: ["", ""], f: ["", ""], s: ["", ""], x: ["", ""] }),
+  },
+  films: {
+    listKey: "films",
+    noun: "película",
+    summary: (i) => `${str(i.e)} ${str(i.es)}`,
+    fields: [
+      { kind: "text", key: "es", label: "Título (español)", max: 120 },
+      { kind: "text", key: "en", label: "Título (inglés)", max: 120 },
+      { kind: "text", key: "q", label: "Búsqueda en Apple Music (canción + artista de la banda sonora)", max: 120, wide: true, placeholder: "Back to the Future Alan Silvestri" },
+      { kind: "text", key: "e", label: "Emoji", max: 16, placeholder: "🎬" },
+    ],
+    blank: () => ({ es: "", en: "", q: "", e: "🎬" }),
+  },
+  ispy: {
+    listKey: "things",
+    noun: "cosa",
+    summary: (i) => `${str(i.e)} ${first(i.es)}`,
+    fields: [
+      { kind: "text", key: "e", label: "Emoji", max: 16, placeholder: "🚦" },
+      { kind: "list", key: "es", label: "Nombres aceptados en español", hint: "El primero define la letra inicial. Separa sinónimos con comas." },
+      { kind: "list", key: "en", label: "Nombres aceptados en inglés", hint: "Separados por comas." },
+      { kind: "pair", key: "c", label: "Pista · Color" },
+      { kind: "pair", key: "p", label: "Pista · Dónde está" },
+      { kind: "pair", key: "u", label: "Pista · Para qué sirve" },
+    ],
+    blank: () => ({ e: "", es: [], en: [], c: ["", ""], p: ["", ""], u: ["", ""] }),
+  },
+};

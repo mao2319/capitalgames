@@ -1,0 +1,143 @@
+import { z } from "zod";
+import animals from "@/content/letsgo/animals.json";
+import films from "@/content/letsgo/films.json";
+import genie from "@/content/letsgo/genie.json";
+import hangman from "@/content/letsgo/hangman.json";
+import ispy from "@/content/letsgo/ispy.json";
+import millionaire from "@/content/letsgo/millionaire.json";
+import trivia from "@/content/letsgo/trivia.json";
+
+/**
+ * Esquemas de la base de conocimiento de los juegos de "Lets Go MyCar" (app iOS).
+ * Deben coincidir con lo que valida la app (MyTube/Core/Games/KnowledgeBase.swift): si un archivo no pasa
+ * aquí, tampoco lo aceptaría el iPhone. Sin dependencias del servidor: se usa también en el editor del panel.
+ */
+
+const text = z.string().trim().min(1).max(300);
+const pair = z.tuple([text, text]);
+const names = z.array(z.string().trim().min(1).max(60)).min(1).max(12);
+
+export const TRAITS = [
+  "real", "female", "alive", "singer", "actor", "athlete", "soccer", "animated", "superpowers", "disney",
+  "latam", "usa", "europe", "villain", "animal", "historical", "scientist", "politician", "videogame", "magic", "child", "mask",
+] as const;
+
+export const CATEGORIES = ["geography", "history", "science", "art", "sports", "entertainment"] as const;
+
+const triviaSchema = z.object({
+  version: z.number().int().positive(),
+  questions: z.array(z.object({
+    c: z.enum(CATEGORIES),
+    es: text, en: text,
+    oes: z.array(text).length(3), oen: z.array(text).length(3),
+    a: z.number().int().min(0).max(2),
+  })).min(1),
+});
+
+const millionaireSchema = z.object({
+  version: z.number().int().positive(),
+  questions: z.array(z.object({
+    t: z.number().int().min(1).max(3),
+    es: text, en: text,
+    oes: z.array(text).length(4), oen: z.array(text).length(4),
+    a: z.number().int().min(0).max(3),
+  })).min(1),
+});
+
+const hangmanSchema = z.object({
+  version: z.number().int().positive(),
+  categories: z.array(z.object({
+    es: text, en: text,
+    wes: z.array(z.string().trim().min(2).max(30)).min(1),
+    wen: z.array(z.string().trim().min(2).max(30)).min(1),
+  })).min(1),
+});
+
+const genieSchema = z.object({
+  version: z.number().int().positive(),
+  characters: z.array(z.object({
+    n: z.string().trim().min(1).max(60),
+    y: z.array(z.enum(TRAITS)).min(1),
+    m: z.array(z.enum(TRAITS)).optional(),
+  })).min(1),
+});
+
+const animalsSchema = z.object({
+  version: z.number().int().positive(),
+  animals: z.array(z.object({
+    e: z.string().min(1).max(16), nes: names, nen: names, h: pair, f: pair, s: pair, x: pair,
+  })).min(1),
+});
+
+const filmsSchema = z.object({
+  version: z.number().int().positive(),
+  films: z.array(z.object({
+    es: text, en: text, q: z.string().trim().min(3).max(120), e: z.string().min(1).max(16),
+  })).min(1),
+});
+
+const ispySchema = z.object({
+  version: z.number().int().positive(),
+  things: z.array(z.object({
+    e: z.string().min(1).max(16), es: names, en: names, c: pair, p: pair, u: pair,
+  })).min(1),
+});
+
+export const GAMES = {
+  trivia: {
+    title: "Trivia en familia", items: "preguntas", schema: triviaSchema, defaults: trivia,
+    count: (d: z.infer<typeof triviaSchema>) => d.questions.length,
+    guide: "c: categoría (geography, history, science, art, sports, entertainment) · es/en: pregunta · oes/oen: 3 opciones · a: posición de la correcta (0-2). La app baraja las opciones.",
+  },
+  millionaire: {
+    title: "Camino al millón", items: "preguntas", schema: millionaireSchema, defaults: millionaire,
+    count: (d: z.infer<typeof millionaireSchema>) => d.questions.length,
+    guide: "t: dificultad 1 (fácil), 2 (media) o 3 (difícil); cada partida usa 5 de cada nivel · 4 opciones · a: 0-3.",
+  },
+  hangman: {
+    title: "Ahorcado", items: "categorías", schema: hangmanSchema, defaults: hangman,
+    count: (d: z.infer<typeof hangmanSchema>) => d.categories.length,
+    guide: "es/en: nombre de la categoría · wes/wen: palabras en español e inglés (se suman países y animales automáticamente).",
+  },
+  genie: {
+    title: "Genio adivino", items: "personajes", schema: genieSchema, defaults: genie,
+    count: (d: z.infer<typeof genieSchema>) => d.characters.length,
+    guide: `n: nombre · y: rasgos que se cumplen · m: rasgos dudosos. Rasgos: ${TRAITS.join(", ")}.`,
+  },
+  animals: {
+    title: "Detective de animales", items: "animales", schema: animalsSchema, defaults: animals,
+    count: (d: z.infer<typeof animalsSchema>) => d.animals.length,
+    guide: "e: emoji · nes/nen: nombres aceptados · h: dónde vive · f: qué come · s: sonido · x: dato curioso. Cada pista va como [español, inglés].",
+  },
+  films: {
+    title: "Film Quiz", items: "películas", schema: filmsSchema, defaults: films,
+    count: (d: z.infer<typeof filmsSchema>) => d.films.length,
+    guide: "es/en: título · q: búsqueda en Apple Music para el avance de la banda sonora (canción + artista) · e: emoji.",
+  },
+  ispy: {
+    title: "Veo veo", items: "cosas", schema: ispySchema, defaults: ispy,
+    count: (d: z.infer<typeof ispySchema>) => d.things.length,
+    guide: "e: emoji · es/en: nombres aceptados · c: color · p: dónde está · u: para qué sirve. Cada pista va como [español, inglés].",
+  },
+} as const;
+
+export type GameName = keyof typeof GAMES;
+export const GAME_NAMES = Object.keys(GAMES) as GameName[];
+
+export const isGameName = (v: unknown): v is GameName => typeof v === "string" && v in GAMES;
+
+/** Valida un archivo; devuelve los datos limpios y el número de elementos, o el primer error legible. */
+export function validateGame(name: GameName, data: unknown):
+  | { ok: true; data: Record<string, unknown>; count: number }
+  | { ok: false; message: string } {
+  const game = GAMES[name];
+  const parsed = game.schema.safeParse(data);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const where = issue.path.length ? ` (en ${issue.path.join(" › ")})` : "";
+    return { ok: false, message: `${issue.message}${where}` };
+  }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const count = (game.count as (d: any) => number)(parsed.data);
+  return { ok: true, data: parsed.data as Record<string, unknown>, count };
+}

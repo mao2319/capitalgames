@@ -26,6 +26,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/admin/clientes">Clientes</Link>
           <Link href="/admin/contacto">Redes sociales</Link>
           <Link href="/admin/proyectos">Proyectos</Link>
+          <Link href="/admin/letsgo">Lets Go MyCar</Link>
         </nav>
         <div className={styles.user}>
           <span>{email}</span>
