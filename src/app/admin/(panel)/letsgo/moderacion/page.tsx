@@ -1,0 +1,80 @@
+import Link from "next/link";
+import { requireStaff } from "@/lib/admin";
+import { BlockedWords, ModerationButton } from "./ModerationForms";
+import styles from "../../../admin.module.css";
+
+export const metadata = { title: "Lets Go Map · Moderación" };
+
+const dateFormat = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" });
+
+type Pin = {
+  id: string; kind: string; body: string | null; incident: string | null; subtype: string | null;
+  audio_path: string | null; author_id: string; author_name: string; author_avatar: string;
+  hidden: boolean; created_at: string; expires_at: string;
+};
+type Report = { pin_id: string; reason: string; created_at: string; reviewed: boolean; letsgo_pins: Pin | null };
+
+/**
+ * Moderación de Lets Go Map (requisito de Apple para contenido de usuarios): publicaciones reportadas,
+ * expulsar conductores y palabras bloqueadas. Con 3 reportes una publicación se oculta sola hasta revisarla.
+ */
+export default async function LetsGoModerationPage() {
+  const { supabase } = await requireStaff();
+  const [{ data: reports, error }, { data: words }] = await Promise.all([
+    supabase
+      .from("letsgo_pin_reports")
+      .select("pin_id, reason, created_at, reviewed, letsgo_pins(id, kind, body, incident, subtype, audio_path, author_id, author_name, author_avatar, hidden, created_at, expires_at)")
+      .eq("reviewed", false)
+      .order("created_at", { ascending: false })
+      .limit(300),
+    supabase.from("letsgo_blocked_words").select("word").order("word"),
+  ]);
+
+  // Un renglón por publicación, con su número de reportes.
+  const byPin = new Map<string, { pin: Pin; count: number; last: string }>();
+  for (const report of (reports ?? []) as unknown as Report[]) {
+    if (!report.letsgo_pins) continue;
+    const entry = byPin.get(report.pin_id) ?? { pin: report.letsgo_pins, count: 0, last: report.created_at };
+    entry.count += 1;
+    byPin.set(report.pin_id, entry);
+  }
+  const rows = [...byPin.values()].sort((a, b) => b.count - a.count);
+
+  return (
+    <>
+      <p className={styles.smallHint}><Link href="/admin/letsgo">← Lets Go MyCar</Link></p>
+      <h1>Lets Go Map · Moderación</h1>
+      <p className={styles.hint}>
+        Publicaciones de la comunidad (mensajes, notas de voz y reportes en la vía) que los conductores reportaron.
+        Apple exige revisarlas en menos de 24 horas. Con 3 reportes se ocultan solas hasta que decidas: <b>borrar</b>,
+        <b> restaurar</b> o <b>expulsar al conductor</b>.
+      </p>
+      {error && <p className={styles.error}>No se pudieron cargar los reportes. ¿Ya se aplicó la migración 0018_letsgo_map.sql?</p>}
+      {!error && rows.length === 0 && <p className={styles.ok}>No hay reportes pendientes. 🎉</p>}
+      <div className={styles.cards}>
+        {rows.map(({ pin, count, last }) => (
+          <div key={pin.id} className={styles.itemRow}>
+            <div className={styles.itemHead}>
+              <span className={styles.itemSummary}>
+                <b>{pin.author_avatar} {pin.author_name}</b> · {pin.kind === "chat" ? "Mensaje" : pin.kind === "audio" ? "Nota de voz" : `Reporte: ${pin.incident} ${pin.subtype ?? ""}`}
+              </span>
+              <span className={styles.badge}>{count} {count === 1 ? "reporte" : "reportes"}{pin.hidden ? " · oculta" : ""}</span>
+            </div>
+            {pin.body && <p>{pin.body}</p>}
+            {pin.audio_path && <p className={styles.smallHint}>Nota de voz: <code>{pin.audio_path}</code></p>}
+            <p className={styles.smallHint}>Publicada {dateFormat.format(new Date(pin.created_at))} · último reporte {dateFormat.format(new Date(last))}</p>
+            <div className={styles.rowActions}>
+              <ModerationButton action="restore" field="pin" value={pin.id} label="Restaurar" />
+              <ModerationButton action="delete" field="pin" value={pin.id} label="Borrar" danger confirmText="¿Borrar esta publicación?" />
+              <ModerationButton action="ban" field="driver" value={pin.author_id} label="Expulsar conductor" danger
+                confirmText={`¿Expulsar a ${pin.author_name}? No podrá volver a publicar y se borrarán sus publicaciones.`} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <h2>Palabras bloqueadas</h2>
+      <p className={styles.smallHint}>Los mensajes con estas palabras se rechazan al publicar (sin tildes, una por una).</p>
+      <BlockedWords words={(words ?? []).map((w) => w.word as string)} />
+    </>
+  );
+}

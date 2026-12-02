@@ -1,0 +1,66 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireStaff } from "@/lib/admin";
+import type { FormState } from "./actions";
+
+const uuid = z.uuid();
+const done = (message: string): FormState => {
+  revalidatePath("/admin/letsgo/moderacion");
+  return { ok: true, message };
+};
+
+/** Borra una publicación de Lets Go Map (y su nota de voz, si tiene). */
+export async function deleteMapPin(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff();
+  const id = uuid.safeParse(formData.get("pin"));
+  if (!id.success) return { ok: false, message: "Publicación no válida." };
+  const { data: pin } = await supabase.from("letsgo_pins").select("audio_path").eq("id", id.data).maybeSingle();
+  if (pin?.audio_path) await supabase.storage.from("letsgo-audio").remove([pin.audio_path as string]);
+  const { error } = await supabase.from("letsgo_pins").delete().eq("id", id.data);
+  if (error) return { ok: false, message: "No se pudo borrar." };
+  return done("Publicación eliminada.");
+}
+
+/** Restaura una publicación ocultada por reportes y marca los reportes como revisados. */
+export async function restoreMapPin(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff();
+  const id = uuid.safeParse(formData.get("pin"));
+  if (!id.success) return { ok: false, message: "Publicación no válida." };
+  await supabase.from("letsgo_pin_reports").update({ reviewed: true }).eq("pin_id", id.data);
+  const { error } = await supabase.from("letsgo_pins").update({ hidden: false }).eq("id", id.data);
+  if (error) return { ok: false, message: "No se pudo restaurar." };
+  return done("Publicación restaurada y reportes revisados.");
+}
+
+/** Expulsa al autor: no puede volver a publicar ni saludar, y se borran sus publicaciones. */
+export async function banMapDriver(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff();
+  const id = uuid.safeParse(formData.get("driver"));
+  if (!id.success) return { ok: false, message: "Conductor no válido." };
+  const { error } = await supabase.from("letsgo_drivers").update({ banned: true, sharing: false }).eq("id", id.data);
+  if (error) return { ok: false, message: "No se pudo expulsar al conductor." };
+  await supabase.from("letsgo_pins").delete().eq("author_id", id.data);
+  return done("Conductor expulsado y sus publicaciones eliminadas.");
+}
+
+const wordSchema = z.string().trim().toLowerCase().min(2).max(40).regex(/^[a-zñáéíóúü]+$/i, "Usa una sola palabra, sin espacios ni símbolos.");
+
+export async function addBlockedWord(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff();
+  const word = wordSchema.safeParse(String(formData.get("word") ?? ""));
+  if (!word.success) return { ok: false, message: word.error.issues[0].message };
+  const plain = word.data.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const { error } = await supabase.from("letsgo_blocked_words").upsert({ word: plain });
+  if (error) return { ok: false, message: "No se pudo agregar." };
+  return done(`«${plain}» bloqueada.`);
+}
+
+export async function removeBlockedWord(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff();
+  const word = String(formData.get("word") ?? "");
+  const { error } = await supabase.from("letsgo_blocked_words").delete().eq("word", word);
+  if (error) return { ok: false, message: "No se pudo quitar." };
+  return done(`«${word}» desbloqueada.`);
+}

@@ -38,6 +38,14 @@ export default async function LetsGoPage() {
           );
         })}
       </div>
+      <h2>Lets Go Map</h2>
+      <div className={styles.gameGrid}>
+        <Link href="/admin/letsgo/moderacion" className={styles.gameCard}>
+          <span className={styles.gameEmoji} aria-hidden="true">🛡️</span>
+          <span className={styles.gameTitle}>Moderación de la comunidad</span>
+          <span className={styles.smallHint}>Mensajes, notas de voz y reportes en la vía reportados por los conductores, expulsiones y palabras bloqueadas.</span>
+        </Link>
+      </div>
       <p className={styles.smallHint}>
         La app consulta <code>/api/letsgo/knowledge/manifest.json</code> ·{" "}
         <a href="/api/letsgo/knowledge/manifest.json" target="_blank" rel="noreferrer">ver manifiesto</a>
