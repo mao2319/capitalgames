@@ -10,6 +10,7 @@ Migraciones en `migrations/`, en orden:
 | `0004_seed_content.sql` | Categorías, 6 servicios, 5 productos, el juego, ajustes y SEO del home. |
 | `0017_letsgo_knowledge.sql` | Contenido de los juegos de voz de la app iOS Lets Go MyCar (lectura pública, escribe el equipo). |
 | `0018_letsgo_map.sql` | Lets Go Map: conductores anónimos, reportes, mensajes y notas de voz de 1 hora, saludos y moderación. Requiere activar los inicios de sesión anónimos. |
+| `0019_letsgo_config.sql` | Configuración remota de Lets Go MyCar: secciones, apps activas e iconos (lectura pública, escribe el equipo). |
 
 ## Quién puede qué
 

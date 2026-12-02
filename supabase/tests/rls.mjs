@@ -226,6 +226,16 @@ check("conductor borra sus datos", !r.error, r.error ?? "");
 r = await db.query(`select (select count(*) from public.letsgo_pins where author_id = '${plain}')::int pins, (select count(*) from auth.users where id = '${plain}')::int users`);
 check("no quedan publicaciones ni usuario", r.rows[0].pins === 0 && r.rows[0].users === 0, JSON.stringify(r.rows[0]));
 
+// Configuración remota de Lets Go MyCar
+r = await as("anon", null, "select count(*)::int n from public.letsgo_config");
+check("anon lee la configuración de la app", !r.error, r.error ?? "");
+r = await as("authenticated", plain, "insert into public.letsgo_config (id, data) values (1, '{}'::jsonb) returning id");
+check("usuario sin rol NO cambia la configuración", !!r.error || !r.rows?.length, r.error ?? "");
+r = await as("authenticated", editor, "insert into public.letsgo_config (id, version, data) values (1, 2, '{\"sections\":{\"karaoke\":false}}'::jsonb) returning version");
+check("equipo guarda la configuración", r.rows?.[0]?.version === 2, r.error ?? "");
+r = await as("authenticated", editor, "insert into public.letsgo_config (id, data) values (2, '{}'::jsonb) returning id");
+check("solo existe una fila de configuración", !!r.error, r.error ?? "");
+
 // updated_at
 await db.exec("update public.site_settings set value='{}'::jsonb where key='social'");
 r = await db.query("select updated_at > created_at as ok from (select updated_at, now() - interval '1 second' as created_at from public.site_settings where key='social') t");

@@ -40,6 +40,11 @@ export default async function LetsGoPage() {
       </div>
       <h2>Lets Go Map</h2>
       <div className={styles.gameGrid}>
+        <Link href="/admin/letsgo/configuracion" className={styles.gameCard}>
+          <span className={styles.gameEmoji} aria-hidden="true">🧩</span>
+          <span className={styles.gameTitle}>Secciones, apps e iconos</span>
+          <span className={styles.smallHint}>Activar o desactivar secciones y apps, y cambiar los iconos de apps, navegación, radio, karaoke y juegos.</span>
+        </Link>
         <Link href="/admin/letsgo/moderacion" className={styles.gameCard}>
           <span className={styles.gameEmoji} aria-hidden="true">🛡️</span>
           <span className={styles.gameTitle}>Moderación de la comunidad</span>

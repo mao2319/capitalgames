@@ -1,0 +1,83 @@
+"use client";
+
+import { DEFAULT_APPS, GAMES, SECTION_ICONS, SECTIONS, type LetsGoConfigData } from "@/lib/letsgo-config";
+import { ImageField } from "../../../ImageField";
+import { saveLetsGoConfig } from "../../../letsgo-config-actions";
+import { useAdminForm } from "../../../useAdminForm";
+import styles from "../../../admin.module.css";
+
+const ICON_HINT = "PNG cuadrado, idealmente 1024 × 1024 px, sin esquinas redondeadas (la app las redondea).";
+
+/** Formulario de secciones, apps e iconos de la app Lets Go MyCar. */
+export function ConfigForm({ config }: { config: LetsGoConfigData }) {
+  const { state, pending, onSubmit } = useAdminForm(saveLetsGoConfig);
+  const nameOf = (host: string) => DEFAULT_APPS.find((a) => a.host === host)?.name ?? host;
+
+  return (
+    <form onSubmit={onSubmit} className={styles.cardForm}>
+      <fieldset className={styles.fieldset}>
+        <legend>Secciones del inicio</legend>
+        <div className={styles.traitGrid}>
+          {SECTIONS.map((section) => (
+            <label key={section.key} className={styles.check}>
+              <input type="checkbox" name={`section-${section.key}`} defaultChecked={config.sections[section.key]} />
+              <span><b>{section.title}</b><br /><small>{section.hint}</small></span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className={styles.fieldset}>
+        <legend>Apps</legend>
+        <p className={styles.smallHint}>Desactivada, la app desaparece del inicio y de CarPlay para todos. Si no subes icono, se usa el oficial del App Store.</p>
+        <div className={styles.gameGrid}>
+          {config.apps.map((app, i) => (
+            <div key={app.host} className={styles.itemRow}>
+              <input type="hidden" name="app-host" value={app.host} />
+              <label className={styles.check}>
+                <input type="checkbox" name={`app-${i}-enabled`} defaultChecked={app.enabled} />
+                <span><b>{nameOf(app.host)}</b> <small>{app.host}</small></span>
+              </label>
+              <ImageField name={`app-${i}-icon`} label="Icono" hint={ICON_HINT} initial={app.icon || null}
+                prefix={`letsgo/apps/${app.host}`} ratio="1 / 1" maxWidth={140} />
+            </div>
+          ))}
+        </div>
+        <label>Agregar otro dominio (opcional)
+          <input name="app-new" placeholder="netflix.com" maxLength={80} />
+        </label>
+      </fieldset>
+
+      <fieldset className={styles.fieldset}>
+        <legend>Iconos de secciones</legend>
+        <div className={styles.gameGrid}>
+          {SECTION_ICONS.map((section) => (
+            <div key={section.key} className={styles.itemRow}>
+              <ImageField name={`icon-${section.key}`} label={section.title} hint={ICON_HINT}
+                initial={config.icons[section.key] || null} prefix={`letsgo/sections/${section.key}`} ratio="1 / 1" maxWidth={140} />
+            </div>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className={styles.fieldset}>
+        <legend>Iconos de juegos</legend>
+        <p className={styles.smallHint}>Si no subes icono, el juego usa su ilustración original.</p>
+        <div className={styles.gameGrid}>
+          {GAMES.map((game) => (
+            <div key={game.key} className={styles.itemRow}>
+              <ImageField name={`game-${game.key}`} label={game.title} hint={ICON_HINT}
+                initial={config.games?.[game.key] || null} prefix={`letsgo/games/${game.key}`} ratio="1 / 1" maxWidth={120} />
+            </div>
+          ))}
+        </div>
+      </fieldset>
+
+      <footer className={styles.stickyBar}>
+        <span className={styles.smallHint}>Los cambios llegan a todos los iPhone sin publicar otra versión.</span>
+        <button type="submit" className="btn btn-sun" disabled={pending}>{pending ? "Guardando…" : "Guardar y publicar"}</button>
+      </footer>
+      {state.message && <p role={state.ok ? "status" : "alert"} className={state.ok ? styles.ok : styles.error}>{state.message}</p>}
+    </form>
+  );
+}

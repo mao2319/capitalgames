@@ -1,0 +1,83 @@
+import { z } from "zod";
+
+/**
+ * Configuración remota de la app iOS Lets Go MyCar (secciones, apps e iconos).
+ * Debe coincidir con LetsGoConfig en la app (MyTube/Core/Store/RemoteConfig.swift).
+ * Sin dependencias del servidor: la usa también el formulario del panel.
+ */
+
+export const SECTIONS = [
+  { key: "apps", title: "Apps", hint: "YouTube, Spotify, Netflix… (las apps vinculadas)" },
+  { key: "map", title: "Navegación · Lets Go Map", hint: "Mapa con rutas, reportes y recompensas" },
+  { key: "radio", title: "Radio", hint: "Emisoras en vivo por ciudad" },
+  { key: "karaoke", title: "Karaoke", hint: "Canciones de Apple Music en versión karaoke" },
+  { key: "games", title: "Juegos", hint: "Los 12 juegos de voz" },
+] as const;
+export type SectionKey = (typeof SECTIONS)[number]["key"];
+
+/** Apps que trae la app por defecto (el portal puede apagarlas o cambiar su icono). */
+export const DEFAULT_APPS = [
+  { host: "youtube.com", name: "YouTube" },
+  { host: "music.youtube.com", name: "YouTube Music" },
+  { host: "spotify.com", name: "Spotify" },
+  { host: "deezer.com", name: "Deezer" },
+  { host: "music.apple.com", name: "Apple Music" },
+  { host: "music.amazon.com", name: "Amazon Music" },
+  { host: "primevideo.com", name: "Prime Video" },
+  { host: "tiktok.com", name: "TikTok" },
+  { host: "instagram.com", name: "Instagram" },
+  { host: "x.com", name: "X" },
+] as const;
+
+export const SECTION_ICONS = [
+  { key: "map", title: "Navegación" },
+  { key: "radio", title: "Radio" },
+  { key: "karaoke", title: "Karaoke" },
+] as const;
+
+export const GAMES = [
+  { key: "trivia", title: "Trivia en familia" }, { key: "millionaire", title: "Rumbo al billón" },
+  { key: "genie", title: "Genio adivino" }, { key: "hangman", title: "Ahorcado" },
+  { key: "song", title: "Adivina la canción" }, { key: "film", title: "Adivina la película" },
+  { key: "radio", title: "Adivina la radio" }, { key: "animals", title: "Detective de animales" },
+  { key: "ispy", title: "Veo veo" }, { key: "boom", title: "Boom" },
+  { key: "rps", title: "Piedra, papel o tijera" }, { key: "words", title: "Palabras encadenadas" },
+] as const;
+
+/** Ruta de un icono subido al bucket "media" (carpeta letsgo/). */
+const iconPath = z.string().trim().max(200).refine((v) => v === "" || (/^letsgo\/[A-Za-z0-9._/-]+$/.test(v) && !v.includes("..")), "Icono no válido.");
+
+export const configSchema = z.object({
+  sections: z.object({ apps: z.boolean(), map: z.boolean(), radio: z.boolean(), karaoke: z.boolean(), games: z.boolean() }),
+  apps: z.array(z.object({
+    host: z.string().trim().toLowerCase().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, "Dominio no válido."),
+    enabled: z.boolean(),
+    icon: iconPath.optional(),
+  })).max(60),
+  icons: z.object({ map: iconPath.optional(), radio: iconPath.optional(), karaoke: iconPath.optional() }),
+  games: z.record(z.string(), iconPath).optional(),
+});
+export type LetsGoConfigData = z.infer<typeof configSchema>;
+
+export const DEFAULT_CONFIG: LetsGoConfigData = {
+  sections: { apps: true, map: true, radio: true, karaoke: true, games: true },
+  apps: DEFAULT_APPS.map((app) => ({ host: app.host, enabled: true, icon: "" })),
+  icons: { map: "", radio: "", karaoke: "" },
+  games: {},
+};
+
+/** Mezcla lo guardado con los valores por defecto (apps nuevas aparecen activas). */
+export function withDefaults(raw: unknown): LetsGoConfigData {
+  const parsed = configSchema.partial().safeParse(raw);
+  const data = parsed.success ? parsed.data : {};
+  const apps = [...(data.apps ?? [])];
+  for (const app of DEFAULT_APPS) {
+    if (!apps.some((a) => a.host === app.host)) apps.push({ host: app.host, enabled: true, icon: "" });
+  }
+  return {
+    sections: { ...DEFAULT_CONFIG.sections, ...(data.sections ?? {}) },
+    apps,
+    icons: { ...DEFAULT_CONFIG.icons, ...(data.icons ?? {}) },
+    games: data.games ?? {},
+  };
+}
