@@ -12,7 +12,7 @@ type Pin = {
   audio_path: string | null; author_id: string; author_name: string; author_avatar: string;
   hidden: boolean; created_at: string; expires_at: string;
 };
-type HelpMessage = { id: string; author_id: string; author_name: string; author_avatar: string; body: string; reports: number; hidden: boolean; created_at: string };
+type HelpMessage = { id: string; author_id: string; author_name: string; author_avatar: string; body: string | null; audio_path: string | null; reports: number; hidden: boolean; created_at: string };
 type Report = { pin_id: string; reason: string; created_at: string; reviewed: boolean; letsgo_pins: Pin | null };
 
 /**
@@ -31,7 +31,7 @@ export default async function LetsGoModerationPage() {
     supabase.from("letsgo_blocked_words").select("word").order("word"),
     supabase
       .from("letsgo_help_messages")
-      .select("id, author_id, author_name, author_avatar, body, reports, hidden, created_at")
+      .select("id, author_id, author_name, author_avatar, body, audio_path, reports, hidden, created_at")
       .gt("reports", 0)
       .order("reports", { ascending: false })
       .limit(200),
@@ -79,7 +79,7 @@ export default async function LetsGoModerationPage() {
           </div>
         ))}
       </div>
-      <h2>Mensajes del chat de ayuda reportados</h2>
+      <h2>Respuestas y mensajes de ayuda reportados</h2>
       {(helpMessages ?? []).length === 0 && <p className={styles.ok}>No hay mensajes reportados.</p>}
       <div className={styles.cards}>
         {((helpMessages ?? []) as HelpMessage[]).map((m) => (
@@ -88,7 +88,8 @@ export default async function LetsGoModerationPage() {
               <span className={styles.itemSummary}><b>{m.author_avatar} {m.author_name}</b></span>
               <span className={styles.badge}>{m.reports} {m.reports === 1 ? "reporte" : "reportes"}{m.hidden ? " · oculto" : ""}</span>
             </div>
-            <p>{m.body}</p>
+            {m.body && <p>{m.body}</p>}
+            {m.audio_path && <p className={styles.smallHint}>Nota de voz: <code>{m.audio_path}</code></p>}
             <p className={styles.smallHint}>Enviado {dateFormat.format(new Date(m.created_at))}</p>
             <div className={styles.rowActions}>
               <ModerationButton action="restoreMessage" field="message" value={m.id} label="Restaurar" />

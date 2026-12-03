@@ -13,6 +13,7 @@ Migraciones en `migrations/`, en orden:
 | `0019_letsgo_config.sql` | Configuración remota de Lets Go MyCar: secciones, apps activas e iconos (lectura pública, escribe el equipo). |
 | `0020_letsgo_new_games.sql` | Permite guardar el contenido de los juegos Chistes y Audiolibros. |
 | `0021_letsgo_help_tolls.sql` | Lets Go Map: solicitudes de ayuda con chat y moderación, y peajes editables. |
+| `0022_letsgo_replies.sql` | Lets Go Map: responder con texto o voz a mensajes y notas de voz, e historial de mis reportes. |
 
 ## Quién puede qué
 
