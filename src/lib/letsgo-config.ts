@@ -74,7 +74,7 @@ export const DEFAULT_CONFIG: LetsGoConfigData = {
   apps: DEFAULT_APPS.map((app) => ({ host: app.host, enabled: true, icon: "" })),
   icons: { map: "", radio: "", karaoke: "" },
   games: {},
-  rewards: { enabled: true, spacing: 300, diamondEvery: 5 },
+  rewards: { enabled: false, spacing: 300, diamondEvery: 5 },
 };
 
 /** Mezcla lo guardado con los valores por defecto (apps nuevas aparecen activas). */
