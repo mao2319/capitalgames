@@ -167,6 +167,8 @@ r = await as("authenticated", editor, "update public.letsgo_knowledge set versio
 check("editor sube la versión", r.rows?.[0]?.version === 3, r.error ?? "");
 r = await as("anon", null, "select version from public.letsgo_knowledge where name = 'trivia'");
 check("anon lee el contenido de juegos", r.rows?.[0]?.version === 3, JSON.stringify(r));
+r = await as("authenticated", editor, "insert into public.letsgo_knowledge (name, version, data) values ('jokes', 2, '{}'::jsonb), ('audiobooks', 2, '{}'::jsonb) returning name");
+check("equipo publica chistes y audiolibros", r.rows?.length === 2, r.error ?? "");
 r = await as("authenticated", editor, "insert into public.letsgo_knowledge (name, data) values ('poker', '{}'::jsonb) returning name");
 check("juego desconocido se rechaza", !!r.error, r.error ?? "");
 r = await as("authenticated", editor, "delete from public.letsgo_knowledge where name = 'trivia' returning name");

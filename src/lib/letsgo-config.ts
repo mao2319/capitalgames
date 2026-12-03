@@ -11,7 +11,7 @@ export const SECTIONS = [
   { key: "map", title: "Navegación · Lets Go Map", hint: "Mapa con rutas, reportes y recompensas" },
   { key: "radio", title: "Radio", hint: "Emisoras en vivo por ciudad" },
   { key: "karaoke", title: "Karaoke", hint: "Canciones de Apple Music en versión karaoke" },
-  { key: "games", title: "Juegos", hint: "Los 12 juegos de voz" },
+  { key: "games", title: "Juegos", hint: "Los 14 juegos de voz" },
 ] as const;
 export type SectionKey = (typeof SECTIONS)[number]["key"];
 
@@ -42,12 +42,21 @@ export const GAMES = [
   { key: "radio", title: "Adivina la radio" }, { key: "animals", title: "Detective de animales" },
   { key: "ispy", title: "Veo veo" }, { key: "boom", title: "Boom" },
   { key: "rps", title: "Piedra, papel o tijera" }, { key: "words", title: "Palabras encadenadas" },
+  { key: "jokes", title: "Chistes" }, { key: "audiobooks", title: "Audiolibros" },
 ] as const;
 
 /** Ruta de un icono subido al bucket "media" (carpeta letsgo/). */
 const iconPath = z.string().trim().max(200).refine((v) => v === "" || (/^letsgo\/[A-Za-z0-9._/-]+$/.test(v) && !v.includes("..")), "Icono no válido.");
 
+/** Monedas y diamantes de Lets Go Map. */
+const rewardsSchema = z.object({
+  enabled: z.boolean(),
+  spacing: z.number({ error: "Escribe cada cuántos metros aparece una recompensa." }).int().min(100, "Mínimo 100 metros.").max(10000, "Máximo 10.000 metros."),
+  diamondEvery: z.number({ error: "Escribe cada cuántas recompensas sale un diamante." }).int().min(1, "Mínimo 1.").max(100, "Máximo 100."),
+});
+
 export const configSchema = z.object({
+  rewards: rewardsSchema,
   sections: z.object({ apps: z.boolean(), map: z.boolean(), radio: z.boolean(), karaoke: z.boolean(), games: z.boolean() }),
   apps: z.array(z.object({
     host: z.string().trim().toLowerCase().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, "Dominio no válido."),
@@ -64,6 +73,7 @@ export const DEFAULT_CONFIG: LetsGoConfigData = {
   apps: DEFAULT_APPS.map((app) => ({ host: app.host, enabled: true, icon: "" })),
   icons: { map: "", radio: "", karaoke: "" },
   games: {},
+  rewards: { enabled: true, spacing: 300, diamondEvery: 5 },
 };
 
 /** Mezcla lo guardado con los valores por defecto (apps nuevas aparecen activas). */
@@ -79,5 +89,6 @@ export function withDefaults(raw: unknown): LetsGoConfigData {
     apps,
     icons: { ...DEFAULT_CONFIG.icons, ...(data.icons ?? {}) },
     games: data.games ?? {},
+    rewards: data.rewards ?? DEFAULT_CONFIG.rewards,
   };
 }

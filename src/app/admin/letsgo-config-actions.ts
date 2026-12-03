@@ -23,7 +23,13 @@ export async function saveLetsGoConfig(_: FormState, formData: FormData): Promis
   const icons = Object.fromEntries(SECTION_ICONS.map((s) => [s.key, text(`icon-${s.key}`)]));
   const games = Object.fromEntries(GAMES.map((g) => [g.key, text(`game-${g.key}`)]).filter(([, v]) => v));
 
-  const parsed = configSchema.safeParse({ sections, apps, icons, games });
+  const rewards = {
+    enabled: formData.get("rewards-enabled") !== null,
+    spacing: Number(text("rewards-spacing") || NaN),
+    diamondEvery: Number(text("rewards-diamond") || NaN),
+  };
+
+  const parsed = configSchema.safeParse({ sections, apps, icons, games, rewards });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
 
   const { data: current, error: readError } = await supabase.from("letsgo_config").select("version").eq("id", 1).maybeSingle();

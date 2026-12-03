@@ -15,7 +15,7 @@ export type FieldSpec =
 export type Item = Record<string, unknown>;
 
 export const GAME_EMOJI: Record<GameName, string> = {
-  trivia: "🎡", millionaire: "💰", hangman: "🪢", genie: "🔮", animals: "🐾", films: "🎬", ispy: "👀",
+  trivia: "🎡", millionaire: "💰", hangman: "🪢", genie: "🔮", animals: "🐾", films: "🎬", ispy: "👀", jokes: "😂", audiobooks: "🎧",
 };
 
 export type GameForm = {
@@ -39,6 +39,8 @@ export const TRAIT_LABELS: Record<(typeof TRAITS)[number], string> = {
   historical: "Hace más de 100 años", scientist: "Científico o inventor", politician: "Gobernante o político",
   videogame: "Videojuego", magic: "Usa magia", child: "Niño o niña", mask: "Máscara o traje",
 };
+
+const LANGUAGES = [{ value: "es", label: "Español" }, { value: "en", label: "Inglés" }];
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const first = (v: unknown) => (Array.isArray(v) && typeof v[0] === "string" ? v[0] : "");
@@ -136,5 +138,29 @@ export const GAME_FORMS: Record<GameName, GameForm> = {
       { kind: "pair", key: "u", label: "Pista · Para qué sirve" },
     ],
     blank: () => ({ e: "", es: [], en: [], c: ["", ""], p: ["", ""], u: ["", ""] }),
+  },
+  jokes: {
+    listKey: "jokes",
+    noun: "chiste",
+    summary: (i) => `${i.l === "en" ? "EN" : "ES"} · ${str(i.s)}`,
+    fields: [
+      { kind: "select", key: "l", label: "Idioma", options: LANGUAGES },
+      { kind: "text", key: "s", label: "Planteamiento (lo que dice primero)", max: 300, wide: true, placeholder: "¿Qué hace una abeja en el gimnasio?" },
+      { kind: "text", key: "p", label: "Remate", max: 300, wide: true, placeholder: "¡Zum-ba!" },
+    ],
+    blank: () => ({ l: "es", s: "", p: "" }),
+  },
+  audiobooks: {
+    listKey: "books",
+    noun: "libro",
+    summary: (i) => `${str(i.e)} ${str(i.t)} · ${str(i.a)}`,
+    fields: [
+      { kind: "select", key: "l", label: "Idioma", options: LANGUAGES },
+      { kind: "text", key: "t", label: "Título", max: 120 },
+      { kind: "text", key: "a", label: "Autor", max: 120 },
+      { kind: "text", key: "e", label: "Emoji", max: 16, placeholder: "📖" },
+      { kind: "text", key: "id", label: "Identificador en archive.org (LibriVox): lo que va después de archive.org/details/", max: 120, wide: true, placeholder: "isladeltesoro_1509_librivox" },
+    ],
+    blank: () => ({ l: "es", id: "", t: "", a: "", e: "📖" }),
   },
 };

@@ -1,9 +1,11 @@
 import { z } from "zod";
 import animals from "@/content/letsgo/animals.json";
+import audiobooks from "@/content/letsgo/audiobooks.json";
 import films from "@/content/letsgo/films.json";
 import genie from "@/content/letsgo/genie.json";
 import hangman from "@/content/letsgo/hangman.json";
 import ispy from "@/content/letsgo/ispy.json";
+import jokes from "@/content/letsgo/jokes.json";
 import millionaire from "@/content/letsgo/millionaire.json";
 import trivia from "@/content/letsgo/trivia.json";
 
@@ -83,6 +85,20 @@ const ispySchema = z.object({
   })).min(1),
 });
 
+const jokesSchema = z.object({
+  version: z.number().int().positive(),
+  jokes: z.array(z.object({ l: z.enum(["es", "en"]), s: text, p: text })).min(1),
+});
+
+const audiobooksSchema = z.object({
+  version: z.number().int().positive(),
+  books: z.array(z.object({
+    l: z.enum(["es", "en"]),
+    id: z.string().trim().min(3).max(120).regex(/^[A-Za-z0-9._-]+$/, "Identificador de archive.org no válido."),
+    t: z.string().trim().min(1).max(120), a: z.string().trim().min(1).max(120), e: z.string().min(1).max(16),
+  })).min(1),
+});
+
 export const GAMES = {
   trivia: {
     title: "Trivia en familia", items: "preguntas", schema: triviaSchema, defaults: trivia,
@@ -118,6 +134,16 @@ export const GAMES = {
     title: "Veo veo", items: "cosas", schema: ispySchema, defaults: ispy,
     count: (d: z.infer<typeof ispySchema>) => d.things.length,
     guide: "e: emoji · es/en: nombres aceptados · c: color · p: dónde está · u: para qué sirve. Cada pista va como [español, inglés].",
+  },
+  jokes: {
+    title: "Chistes", items: "chistes", schema: jokesSchema, defaults: jokes,
+    count: (d: z.infer<typeof jokesSchema>) => d.jokes.length,
+    guide: "l: idioma (es o en) · s: planteamiento del chiste · p: remate. Aptos para toda la familia.",
+  },
+  audiobooks: {
+    title: "Audiolibros", items: "libros", schema: audiobooksSchema, defaults: audiobooks,
+    count: (d: z.infer<typeof audiobooksSchema>) => d.books.length,
+    guide: "l: idioma (es o en) · id: identificador del libro en archive.org (colección LibriVox, dominio público; es la última parte de archive.org/details/…) · t: título · a: autor · e: emoji.",
   },
 } as const;
 

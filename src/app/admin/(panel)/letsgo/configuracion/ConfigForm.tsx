@@ -28,6 +28,20 @@ export function ConfigForm({ config }: { config: LetsGoConfigData }) {
       </fieldset>
 
       <fieldset className={styles.fieldset}>
+        <legend>Recompensas de Lets Go Map</legend>
+        <label className={styles.check}>
+          <input type="checkbox" name="rewards-enabled" defaultChecked={config.rewards.enabled} />
+          <span><b>Dar monedas y diamantes al manejar</b></span>
+        </label>
+        <label>Una recompensa cada (metros)
+          <input type="number" name="rewards-spacing" min={100} max={10000} step={50} required defaultValue={config.rewards.spacing} />
+        </label>
+        <label>Un diamante cada (número de recompensas)
+          <input type="number" name="rewards-diamond" min={1} max={100} step={1} required defaultValue={config.rewards.diamondEvery} />
+        </label>
+      </fieldset>
+
+      <fieldset className={styles.fieldset}>
         <legend>Apps</legend>
         <p className={styles.smallHint}>Desactivada, la app desaparece del inicio y de CarPlay para todos. Si no subes icono, se usa el oficial del App Store.</p>
         <div className={styles.gameGrid}>
