@@ -11,6 +11,7 @@ export const SECTIONS = [
   { key: "map", title: "Navegación · Lets Go Map", hint: "Mapa con rutas, reportes y recompensas" },
   { key: "radio", title: "Radio", hint: "Emisoras en vivo por ciudad" },
   { key: "karaoke", title: "Karaoke", hint: "Canciones de Apple Music en versión karaoke" },
+  { key: "utilities", title: "Utilidades", hint: "Calculadora por voz, calendario, tiempo y brújula" },
   { key: "games", title: "Juegos", hint: "Los 14 juegos de voz" },
 ] as const;
 export type SectionKey = (typeof SECTIONS)[number]["key"];
@@ -57,7 +58,7 @@ const rewardsSchema = z.object({
 
 export const configSchema = z.object({
   rewards: rewardsSchema,
-  sections: z.object({ apps: z.boolean(), map: z.boolean(), radio: z.boolean(), karaoke: z.boolean(), games: z.boolean() }),
+  sections: z.object({ apps: z.boolean(), map: z.boolean(), radio: z.boolean(), karaoke: z.boolean(), utilities: z.boolean().default(true), games: z.boolean() }),
   apps: z.array(z.object({
     host: z.string().trim().toLowerCase().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, "Dominio no válido."),
     enabled: z.boolean(),
@@ -69,7 +70,7 @@ export const configSchema = z.object({
 export type LetsGoConfigData = z.infer<typeof configSchema>;
 
 export const DEFAULT_CONFIG: LetsGoConfigData = {
-  sections: { apps: true, map: true, radio: true, karaoke: true, games: true },
+  sections: { apps: true, map: true, radio: true, karaoke: true, utilities: true, games: true },
   apps: DEFAULT_APPS.map((app) => ({ host: app.host, enabled: true, icon: "" })),
   icons: { map: "", radio: "", karaoke: "" },
   games: {},
