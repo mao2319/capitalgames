@@ -48,6 +48,14 @@ function Field({ spec, item, set }: { spec: FieldSpec; item: Item; set: (patch: 
           </select>
         </label>
       );
+    case "number":
+      return (
+        <label>
+          {spec.label}
+          <input type="number" step={spec.step ?? "1"} value={typeof item[spec.key] === "number" ? (item[spec.key] as number) : ""}
+            onChange={(e) => set({ [spec.key]: e.target.value === "" ? null : Number(e.target.value) })} />
+        </label>
+      );
     case "list":
       return <ListInput key={arr(item[spec.key]).join("|")} value={arr(item[spec.key])} label={spec.label} hint={spec.hint} onChange={(v) => set({ [spec.key]: v })} />;
     case "pair": {

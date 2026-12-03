@@ -12,6 +12,7 @@ Migraciones en `migrations/`, en orden:
 | `0018_letsgo_map.sql` | Lets Go Map: conductores anónimos, reportes, mensajes y notas de voz de 1 hora, saludos y moderación. Requiere activar los inicios de sesión anónimos. |
 | `0019_letsgo_config.sql` | Configuración remota de Lets Go MyCar: secciones, apps activas e iconos (lectura pública, escribe el equipo). |
 | `0020_letsgo_new_games.sql` | Permite guardar el contenido de los juegos Chistes y Audiolibros. |
+| `0021_letsgo_help_tolls.sql` | Lets Go Map: solicitudes de ayuda con chat y moderación, y peajes editables. |
 
 ## Quién puede qué
 

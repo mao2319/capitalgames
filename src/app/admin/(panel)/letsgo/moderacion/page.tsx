@@ -12,6 +12,7 @@ type Pin = {
   audio_path: string | null; author_id: string; author_name: string; author_avatar: string;
   hidden: boolean; created_at: string; expires_at: string;
 };
+type HelpMessage = { id: string; author_id: string; author_name: string; author_avatar: string; body: string; reports: number; hidden: boolean; created_at: string };
 type Report = { pin_id: string; reason: string; created_at: string; reviewed: boolean; letsgo_pins: Pin | null };
 
 /**
@@ -20,7 +21,7 @@ type Report = { pin_id: string; reason: string; created_at: string; reviewed: bo
  */
 export default async function LetsGoModerationPage() {
   const { supabase } = await requireStaff();
-  const [{ data: reports, error }, { data: words }] = await Promise.all([
+  const [{ data: reports, error }, { data: words }, { data: helpMessages }] = await Promise.all([
     supabase
       .from("letsgo_pin_reports")
       .select("pin_id, reason, created_at, reviewed, letsgo_pins(id, kind, body, incident, subtype, audio_path, author_id, author_name, author_avatar, hidden, created_at, expires_at)")
@@ -28,6 +29,12 @@ export default async function LetsGoModerationPage() {
       .order("created_at", { ascending: false })
       .limit(300),
     supabase.from("letsgo_blocked_words").select("word").order("word"),
+    supabase
+      .from("letsgo_help_messages")
+      .select("id, author_id, author_name, author_avatar, body, reports, hidden, created_at")
+      .gt("reports", 0)
+      .order("reports", { ascending: false })
+      .limit(200),
   ]);
 
   // Un renglón por publicación, con su número de reportes.
@@ -68,6 +75,26 @@ export default async function LetsGoModerationPage() {
               <ModerationButton action="delete" field="pin" value={pin.id} label="Borrar" danger confirmText="¿Borrar esta publicación?" />
               <ModerationButton action="ban" field="driver" value={pin.author_id} label="Expulsar conductor" danger
                 confirmText={`¿Expulsar a ${pin.author_name}? No podrá volver a publicar y se borrarán sus publicaciones.`} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <h2>Mensajes del chat de ayuda reportados</h2>
+      {(helpMessages ?? []).length === 0 && <p className={styles.ok}>No hay mensajes reportados.</p>}
+      <div className={styles.cards}>
+        {((helpMessages ?? []) as HelpMessage[]).map((m) => (
+          <div key={m.id} className={styles.itemRow}>
+            <div className={styles.itemHead}>
+              <span className={styles.itemSummary}><b>{m.author_avatar} {m.author_name}</b></span>
+              <span className={styles.badge}>{m.reports} {m.reports === 1 ? "reporte" : "reportes"}{m.hidden ? " · oculto" : ""}</span>
+            </div>
+            <p>{m.body}</p>
+            <p className={styles.smallHint}>Enviado {dateFormat.format(new Date(m.created_at))}</p>
+            <div className={styles.rowActions}>
+              <ModerationButton action="restoreMessage" field="message" value={m.id} label="Restaurar" />
+              <ModerationButton action="deleteMessage" field="message" value={m.id} label="Borrar" danger confirmText="¿Borrar este mensaje?" />
+              <ModerationButton action="ban" field="driver" value={m.author_id} label="Expulsar conductor" danger
+                confirmText={`¿Expulsar a ${m.author_name}? No podrá volver a publicar y se borrarán sus publicaciones.`} />
             </div>
           </div>
         ))}

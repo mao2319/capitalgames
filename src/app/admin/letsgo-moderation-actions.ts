@@ -45,6 +45,26 @@ export async function banMapDriver(_: FormState, formData: FormData): Promise<Fo
   return done("Conductor expulsado y sus publicaciones eliminadas.");
 }
 
+/** Borra un mensaje del chat de ayuda. */
+export async function deleteHelpMessage(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff();
+  const id = uuid.safeParse(formData.get("message"));
+  if (!id.success) return { ok: false, message: "Mensaje no válido." };
+  const { error } = await supabase.from("letsgo_help_messages").delete().eq("id", id.data);
+  if (error) return { ok: false, message: "No se pudo borrar." };
+  return done("Mensaje eliminado.");
+}
+
+/** Restaura un mensaje del chat de ayuda (quita sus reportes). */
+export async function restoreHelpMessage(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff();
+  const id = uuid.safeParse(formData.get("message"));
+  if (!id.success) return { ok: false, message: "Mensaje no válido." };
+  const { error } = await supabase.from("letsgo_help_messages").update({ hidden: false, reports: 0 }).eq("id", id.data);
+  if (error) return { ok: false, message: "No se pudo restaurar." };
+  return done("Mensaje restaurado.");
+}
+
 const wordSchema = z.string().trim().toLowerCase().min(2).max(40).regex(/^[a-zñáéíóúü]+$/i, "Usa una sola palabra, sin espacios ni símbolos.");
 
 export async function addBlockedWord(_: FormState, formData: FormData): Promise<FormState> {

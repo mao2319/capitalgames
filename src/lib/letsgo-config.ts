@@ -11,7 +11,7 @@ export const SECTIONS = [
   { key: "map", title: "Navegación · Lets Go Map", hint: "Mapa con rutas, reportes y recompensas" },
   { key: "radio", title: "Radio", hint: "Emisoras en vivo por ciudad" },
   { key: "karaoke", title: "Karaoke", hint: "Canciones de Apple Music en versión karaoke" },
-  { key: "utilities", title: "Utilidades", hint: "Calculadora por voz, calendario, tiempo y brújula" },
+  { key: "utilities", title: "Utilidades", hint: "Calculadora por voz, calendario, tiempo, brújula y gastos" },
   { key: "games", title: "Juegos", hint: "Los 14 juegos de voz" },
 ] as const;
 export type SectionKey = (typeof SECTIONS)[number]["key"];

@@ -7,6 +7,7 @@ import { GAMES, isGameName } from "@/lib/letsgo-schema";
 import { Collapsible } from "../../../Collapsible";
 import { GameEditor } from "../GameEditor";
 import { KnowledgeEditor } from "../KnowledgeEditor";
+import { TollImport } from "../TollImport";
 import styles from "../../../admin.module.css";
 
 const dateFormat = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" });
@@ -30,6 +31,8 @@ export default async function LetsGoGamePage({ params }: { params: Promise<{ gam
         Los cambios se guardan al tocar <b>Publicar nueva versión</b>.
       </p>
       <p className={styles.smallHint}>{GAMES[game].guide}</p>
+
+      {game === "tolls" && <TollImport />}
 
       <GameEditor key={doc.version} name={game} initial={content} />
 

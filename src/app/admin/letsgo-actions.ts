@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { requireStaff } from "@/lib/admin";
 import { LETSGO_TAG } from "@/lib/letsgo";
 import { GAMES, isGameName, validateGame } from "@/lib/letsgo-schema";
+import { buildTolls, TOLL_SOURCES, type AniRow, type InviasRow } from "@/lib/letsgo-tolls";
 import type { FormState } from "./actions";
 
 /**
@@ -52,4 +53,30 @@ export async function publishKnowledge(_: FormState, formData: FormData): Promis
     ok: true,
     message: `Publicada la versión ${version}: ${result.count} ${GAMES[name].items}. Los iPhone la reciben en máximo 12 horas (o al tocar «Actualizar contenido de juegos»).`,
   };
+}
+
+async function openData<T>(url: string): Promise<T[]> {
+  const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+  if (!response.ok) throw new Error(`datos.gov.co ${response.status}`);
+  const rows: unknown = await response.json();
+  if (!Array.isArray(rows)) throw new Error("datos.gov.co: respuesta inesperada");
+  return rows as T[];
+}
+
+/** Publica los peajes y tarifas actuales de INVÍAS y ANI (datos.gov.co) para Lets Go Map. */
+export async function importTolls(): Promise<FormState> {
+  await requireStaff();
+  let tolls;
+  try {
+    const [invias, ani] = await Promise.all([openData<InviasRow>(TOLL_SOURCES.invias), openData<AniRow>(TOLL_SOURCES.ani)]);
+    tolls = buildTolls(invias, ani);
+  } catch {
+    return { ok: false, message: "datos.gov.co no respondió. Inténtalo en unos minutos; la lista publicada no cambió." };
+  }
+  // Una descarga incompleta no debe reemplazar la lista.
+  if (tolls.length < 100) return { ok: false, message: `Solo llegaron ${tolls.length} peajes; no se publicó para no perder la lista actual.` };
+  const formData = new FormData();
+  formData.set("name", "tolls");
+  formData.set("json", JSON.stringify({ tolls }));
+  return publishKnowledge({ ok: false, message: "" }, formData);
 }

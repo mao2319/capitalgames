@@ -6,6 +6,7 @@ import genie from "@/content/letsgo/genie.json";
 import hangman from "@/content/letsgo/hangman.json";
 import ispy from "@/content/letsgo/ispy.json";
 import jokes from "@/content/letsgo/jokes.json";
+import tolls from "@/content/letsgo/tolls.json";
 import millionaire from "@/content/letsgo/millionaire.json";
 import trivia from "@/content/letsgo/trivia.json";
 
@@ -99,6 +100,18 @@ const audiobooksSchema = z.object({
   })).min(1),
 });
 
+const tollPrice = z.number().int().min(0).max(1_000_000);
+const tollsSchema = z.object({
+  version: z.number().int().positive(),
+  tolls: z.array(z.object({
+    n: z.string().trim().min(1).max(80),
+    lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180),
+    p1: tollPrice, p2: tollPrice, p5: tollPrice,
+    src: z.enum(["ANI", "INVIAS", "MANUAL"]),
+    d: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "Fecha como 2026-01-16, o vacía."),
+  })).min(1),
+});
+
 export const GAMES = {
   trivia: {
     title: "Trivia en familia", items: "preguntas", schema: triviaSchema, defaults: trivia,
@@ -144,6 +157,11 @@ export const GAMES = {
     title: "Audiolibros", items: "libros", schema: audiobooksSchema, defaults: audiobooks,
     count: (d: z.infer<typeof audiobooksSchema>) => d.books.length,
     guide: "l: idioma (es o en) · id: identificador del libro en archive.org (colección LibriVox, dominio público; es la última parte de archive.org/details/…) · t: título · a: autor · e: emoji.",
+  },
+  tolls: {
+    title: "Peajes (Lets Go Map)", items: "peajes", schema: tollsSchema, defaults: tolls,
+    count: (d: z.infer<typeof tollsSchema>) => d.tolls.length,
+    guide: "n: nombre · lat/lng: ubicación · p1: tarifa categoría I (autos) · p2: categoría II (buses y camiones de 2 ejes) · p5: categoría V (tractomulas) · 0 = sin dato · src: ANI, INVIAS o MANUAL · d: fecha de la tarifa.",
   },
 } as const;
 

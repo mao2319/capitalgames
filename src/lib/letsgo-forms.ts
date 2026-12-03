@@ -8,6 +8,7 @@ export type FieldSpec =
   | { kind: "text"; key: string; label: string; max?: number; wide?: boolean; placeholder?: string }
   | { kind: "select"; key: string; label: string; options: { value: string | number; label: string }[]; numeric?: boolean }
   | { kind: "list"; key: string; label: string; hint: string }
+  | { kind: "number"; key: string; label: string; step?: string }
   | { kind: "pair"; key: string; label: string }
   | { kind: "options"; keyEs: string; keyEn: string; answerKey: string; count: number }
   | { kind: "traits"; key: string; label: string; optional?: boolean };
@@ -15,7 +16,7 @@ export type FieldSpec =
 export type Item = Record<string, unknown>;
 
 export const GAME_EMOJI: Record<GameName, string> = {
-  trivia: "🎡", millionaire: "💰", hangman: "🪢", genie: "🔮", animals: "🐾", films: "🎬", ispy: "👀", jokes: "😂", audiobooks: "🎧",
+  trivia: "🎡", millionaire: "💰", hangman: "🪢", genie: "🔮", animals: "🐾", films: "🎬", ispy: "👀", jokes: "😂", audiobooks: "🎧", tolls: "🛣️",
 };
 
 export type GameForm = {
@@ -162,5 +163,21 @@ export const GAME_FORMS: Record<GameName, GameForm> = {
       { kind: "text", key: "id", label: "Identificador en archive.org (LibriVox): lo que va después de archive.org/details/", max: 120, wide: true, placeholder: "isladeltesoro_1509_librivox" },
     ],
     blank: () => ({ l: "es", id: "", t: "", a: "", e: "📖" }),
+  },
+  tolls: {
+    listKey: "tolls",
+    noun: "peaje",
+    summary: (i) => `${str(i.n)} · $${Number(i.p1 ?? 0).toLocaleString("es-CO")}`,
+    fields: [
+      { kind: "text", key: "n", label: "Nombre", max: 80 },
+      { kind: "select", key: "src", label: "Fuente de la tarifa", options: [{ value: "ANI", label: "ANI" }, { value: "INVIAS", label: "INVÍAS" }, { value: "MANUAL", label: "Manual" }] },
+      { kind: "number", key: "p1", label: "Categoría I · autos y camionetas (COP)" },
+      { kind: "number", key: "p2", label: "Categoría II · buses y camiones de 2 ejes (COP, 0 = sin dato)" },
+      { kind: "number", key: "p5", label: "Categoría V · tractomulas (COP, 0 = sin dato)" },
+      { kind: "text", key: "d", label: "Fecha de la tarifa", max: 10, placeholder: "2026-01-16" },
+      { kind: "number", key: "lat", label: "Latitud", step: "any" },
+      { kind: "number", key: "lng", label: "Longitud", step: "any" },
+    ],
+    blank: () => ({ n: "", lat: 4.6, lng: -74.1, p1: 0, p2: 0, p5: 0, src: "MANUAL", d: "" }),
   },
 };
