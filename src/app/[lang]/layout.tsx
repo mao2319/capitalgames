@@ -78,7 +78,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           gameEnabled={settings.footer?.game_enabled !== false}
           game={{ ...t.footer.game, hint: loc(settings, "footer", "game_hint", locale, t.footer.game.hint) }}
         />
-        {process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === "1" && <SiteAnalytics />}
+        {process.env.VERCEL_ENV === "production" && <SiteAnalytics />}
       </body>
     </html>
   );

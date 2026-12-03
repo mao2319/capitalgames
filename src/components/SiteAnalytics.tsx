@@ -4,7 +4,7 @@ import { track } from "@vercel/analytics";
 import { Analytics } from "@vercel/analytics/next";
 import { useEffect } from "react";
 
-/** Medición sin cookies. Se enciende con NEXT_PUBLIC_VERCEL_ANALYTICS=1 tras activar Web Analytics en Vercel. */
+/** Medición sin cookies. Solo en producción de Vercel, con Web Analytics activo en el proyecto. */
 export function SiteAnalytics() {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
