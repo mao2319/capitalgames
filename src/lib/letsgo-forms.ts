@@ -9,6 +9,7 @@ export type FieldSpec =
   | { kind: "select"; key: string; label: string; options: { value: string | number; label: string }[]; numeric?: boolean }
   | { kind: "list"; key: string; label: string; hint: string }
   | { kind: "number"; key: string; label: string; step?: string }
+  | { kind: "digits"; key: string; label: string }
   | { kind: "pair"; key: string; label: string }
   | { kind: "options"; keyEs: string; keyEn: string; answerKey: string; count: number }
   | { kind: "traits"; key: string; label: string; optional?: boolean };
@@ -16,7 +17,7 @@ export type FieldSpec =
 export type Item = Record<string, unknown>;
 
 export const GAME_EMOJI: Record<GameName, string> = {
-  trivia: "🎡", millionaire: "💰", hangman: "🪢", genie: "🔮", animals: "🐾", films: "🎬", ispy: "👀", jokes: "😂", audiobooks: "🎧", tolls: "🛣️",
+  trivia: "🎡", millionaire: "💰", hangman: "🪢", genie: "🔮", animals: "🐾", films: "🎬", ispy: "👀", jokes: "😂", audiobooks: "🎧", tolls: "🛣️", picoyplaca: "🚦",
 };
 
 export type GameForm = {
@@ -179,5 +180,30 @@ export const GAME_FORMS: Record<GameName, GameForm> = {
       { kind: "number", key: "lng", label: "Longitud", step: "any" },
     ],
     blank: () => ({ n: "", lat: 4.6, lng: -74.1, p1: 0, p2: 0, p5: 0, src: "MANUAL", d: "" }),
+  },
+  picoyplaca: {
+    listKey: "cities",
+    noun: "ciudad",
+    summary: (i) => `${str(i.n)} · ${i.mode === "parity" ? "pares e impares" : "por día"} · ${str(i.start)}–${str(i.end)}`,
+    fields: [
+      { kind: "text", key: "n", label: "Ciudad", max: 60 },
+      { kind: "number", key: "r", label: "Radio de la ciudad (km)", step: "any" },
+      { kind: "number", key: "lat", label: "Latitud del centro", step: "any" },
+      { kind: "number", key: "lng", label: "Longitud del centro", step: "any" },
+      { kind: "text", key: "start", label: "Desde (hora)", max: 5, placeholder: "06:00" },
+      { kind: "text", key: "end", label: "Hasta (hora)", max: 5, placeholder: "21:00" },
+      { kind: "select", key: "mode", label: "Tipo de regla", options: [{ value: "weekday", label: "Dígitos por día de la semana" }, { value: "parity", label: "Días impares y pares del mes" }] },
+      { kind: "digits", key: "mon", label: "Lunes: dígitos que NO circulan" },
+      { kind: "digits", key: "tue", label: "Martes" },
+      { kind: "digits", key: "wed", label: "Miércoles" },
+      { kind: "digits", key: "thu", label: "Jueves" },
+      { kind: "digits", key: "fri", label: "Viernes" },
+      { kind: "digits", key: "odd", label: "Días impares: dígitos que NO circulan" },
+      { kind: "digits", key: "even", label: "Días pares: dígitos que NO circulan" },
+      { kind: "list", key: "veh", label: "Vehículos (car, moto)", hint: "car = carros particulares · moto = motos. Separados por comas." },
+      { kind: "select", key: "motoDigit", label: "Dígito de las motos", options: [{ value: "last", label: "Último número de la placa" }, { value: "first", label: "Primer número de la placa" }] },
+      { kind: "text", key: "src", label: "Fuente o nota (decreto, fecha)", max: 300, wide: true },
+    ],
+    blank: () => ({ n: "", lat: 4.6, lng: -74.1, r: 20, start: "06:00", end: "20:00", mode: "weekday", mon: [], tue: [], wed: [], thu: [], fri: [], veh: ["car"], motoDigit: "last", src: "" }),
   },
 };

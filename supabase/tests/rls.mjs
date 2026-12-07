@@ -270,6 +270,25 @@ r = await as("authenticated", p3, `select (select count(*)::int from public.lets
 check("mi historial incluye vencidos y el mapa no", r.rows?.[0]?.mios === 1 && r.rows?.[0]?.mapa === 0, r.error ?? JSON.stringify(r));
 r = await as("anon", null, "select * from public.letsgo_my_pins()");
 check("sin sesión NO hay historial", !!r.error, r.error ?? "");
+// Reportes nuevos, respuestas en cualquier reporte y estrellas
+r = await as("authenticated", p2, "insert into public.letsgo_pins (kind, incident, subtype, latitude, longitude) values ('incident', 'suspicious', 'person', 4.6, -74.08) returning id");
+const suspicious = r.rows?.[0]?.id;
+check("se reporta persona sospechosa", !!suspicious, r.error ?? "");
+r = await as("authenticated", plain, `insert into public.letsgo_help_messages (pin_id, body) values ('${suspicious}', 'Lo vi también') returning id`);
+check("se responde a cualquier reporte", r.rows?.length === 1, r.error ?? "");
+await as("authenticated", p3, "insert into public.letsgo_drivers (nickname) values ('Ayudador') on conflict (id) do nothing");
+r = await as("authenticated", plain, `insert into public.letsgo_stars (to_id, pin_id) values ('${p3}', '${helpPin}') returning id`);
+check("conductor da una estrella", r.rows?.length === 1, r.error ?? "");
+r = await as("authenticated", plain, `insert into public.letsgo_stars (to_id, pin_id) values ('${p3}', '${helpPin}') returning id`);
+check("una sola estrella por ayuda", !!r.error, r.error ?? "");
+r = await as("authenticated", plain, `insert into public.letsgo_stars (to_id) values ('${plain}') returning id`);
+check("no se da estrella a sí mismo", !!r.error, r.error ?? "");
+r = await as("authenticated", p3, `insert into public.letsgo_stars (from_id, to_id) values ('${plain}', '${p4}') returning id`);
+check("NO se da estrella a nombre de otro", !!r.error, r.error ?? "");
+r = await as("authenticated", p3, "update public.letsgo_drivers set stars = 999 returning stars");
+check("nadie cambia sus estrellas a mano", r.rows?.[0]?.stars !== 999, r.error ?? JSON.stringify(r));
+r = await as("authenticated", plain, `select stars from public.letsgo_driver_stars(array['${p3}']::uuid[])`);
+check("se ven las estrellas de otro conductor", r.rows?.[0]?.stars === 1, r.error ?? JSON.stringify(r));
 r = await as("authenticated", plain, `delete from public.letsgo_pins where id = '${helpPin}' returning id`);
 check("quien pidió ayuda la cierra", r.rows?.length === 1, r.error ?? "");
 r = await as("authenticated", plain, "select public.letsgo_delete_me()");

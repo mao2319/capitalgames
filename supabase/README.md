@@ -14,6 +14,7 @@ Migraciones en `migrations/`, en orden:
 | `0020_letsgo_new_games.sql` | Permite guardar el contenido de los juegos Chistes y Audiolibros. |
 | `0021_letsgo_help_tolls.sql` | Lets Go Map: solicitudes de ayuda con chat y moderación, y peajes editables. |
 | `0022_letsgo_replies.sql` | Lets Go Map: responder con texto o voz a mensajes y notas de voz, e historial de mis reportes. |
+| `0023_letsgo_stars_reports.sql` | Lets Go Map: persona sospechosa y semáforos, respuestas en todos los reportes y estrellas de reconocimiento. |
 
 ## Quién puede qué
 

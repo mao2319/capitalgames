@@ -7,6 +7,7 @@ import hangman from "@/content/letsgo/hangman.json";
 import ispy from "@/content/letsgo/ispy.json";
 import jokes from "@/content/letsgo/jokes.json";
 import tolls from "@/content/letsgo/tolls.json";
+import picoyplaca from "@/content/letsgo/picoyplaca.json";
 import millionaire from "@/content/letsgo/millionaire.json";
 import trivia from "@/content/letsgo/trivia.json";
 
@@ -112,6 +113,23 @@ const tollsSchema = z.object({
   })).min(1),
 });
 
+const digits = z.array(z.number().int().min(0).max(9)).max(10).optional();
+const hour = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora como 06:00.");
+const picoSchema = z.object({
+  version: z.number().int().positive(),
+  cities: z.array(z.object({
+    n: z.string().trim().min(2).max(60),
+    lat: z.number().min(-5).max(14), lng: z.number().min(-82).max(-66),
+    r: z.number().min(1).max(80),
+    start: hour, end: hour,
+    mode: z.enum(["weekday", "parity"]),
+    mon: digits, tue: digits, wed: digits, thu: digits, fri: digits, odd: digits, even: digits,
+    veh: z.array(z.enum(["car", "moto"])).min(1),
+    motoDigit: z.enum(["last", "first"]).optional(),
+    src: z.string().trim().max(300).optional(),
+  })).min(1),
+});
+
 export const GAMES = {
   trivia: {
     title: "Trivia en familia", items: "preguntas", schema: triviaSchema, defaults: trivia,
@@ -162,6 +180,11 @@ export const GAMES = {
     title: "Peajes (Lets Go Map)", items: "peajes", schema: tollsSchema, defaults: tolls,
     count: (d: z.infer<typeof tollsSchema>) => d.tolls.length,
     guide: "n: nombre · lat/lng: ubicación · p1: tarifa categoría I (autos) · p2: categoría II (buses y camiones de 2 ejes) · p5: categoría V (tractomulas) · 0 = sin dato · src: ANI, INVIAS o MANUAL · d: fecha de la tarifa.",
+  },
+  picoyplaca: {
+    title: "Pico y placa", items: "ciudades", schema: picoSchema, defaults: picoyplaca,
+    count: (d: z.infer<typeof picoSchema>) => d.cities.length,
+    guide: "Una ciudad por elemento. Por días de la semana (lunes a viernes, dígitos restringidos) o por días pares e impares del mes. Lunes a viernes, sin festivos de Colombia (la app los calcula). veh: car (particulares) y moto. La app recuerda la restricción al iniciar el viaje solo si aplica a la placa del conductor.",
   },
 } as const;
 

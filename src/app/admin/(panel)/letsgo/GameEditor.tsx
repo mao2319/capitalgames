@@ -56,6 +56,16 @@ function Field({ spec, item, set }: { spec: FieldSpec; item: Item; set: (patch: 
             onChange={(e) => set({ [spec.key]: e.target.value === "" ? null : Number(e.target.value) })} />
         </label>
       );
+    case "digits": {
+      const value = Array.isArray(item[spec.key]) ? (item[spec.key] as number[]).join(", ") : "";
+      return (
+        <label>
+          {spec.label}
+          <input defaultValue={value} placeholder="Ej.: 5, 8" inputMode="numeric"
+            onBlur={(e) => set({ [spec.key]: e.target.value.split(/[,\s]+/).filter(Boolean).map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 9) })} />
+        </label>
+      );
+    }
     case "list":
       return <ListInput key={arr(item[spec.key]).join("|")} value={arr(item[spec.key])} label={spec.label} hint={spec.hint} onChange={(v) => set({ [spec.key]: v })} />;
     case "pair": {
