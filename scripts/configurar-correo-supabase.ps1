@@ -1,4 +1,4 @@
-# Configura el correo de Supabase Auth con Resend para los códigos de Lets Go MyCar:
+﻿# Configura el correo de Supabase Auth con Resend para los códigos de Lets Go MyCar:
 # SMTP (smtp.resend.com), plantillas con código de 6 dígitos y límite de envíos.
 #
 # Uso (en PowerShell, desde C:\Projects\CapitalGamesColombia):
@@ -8,6 +8,8 @@
 # y toma RESEND_API_KEY y CONTACT_FROM_EMAIL de .env.local. No guarda ni imprime ninguna clave.
 
 $ErrorActionPreference = "Stop"
+# El archivo va en UTF-8 con BOM: así PowerShell 5.1 lee bien las tildes del asunto.
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 $ProjectRef = "meaqxggfisnpylqdesql"
 
 $envFile = Join-Path $PSScriptRoot "..\.env.local"
@@ -29,7 +31,7 @@ if (-not $token) { throw "Falta el token" }
 $template = @'
 <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:420px;margin:auto;padding:24px">
   <h2 style="margin:0 0 12px">Lets Go MyCar</h2>
-  <p>Tu código de seguridad es:</p>
+  <p>Tu c&oacute;digo de seguridad es:</p>
   <p style="font-size:34px;font-weight:800;letter-spacing:8px;margin:16px 0">{{ .Token }}</p>
   <p style="color:#666">Vence en 1 hora. Si no lo pediste, ignora este correo.</p>
 </div>
