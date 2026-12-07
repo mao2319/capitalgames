@@ -20,6 +20,8 @@ export async function proxy(request: NextRequest) {
 
   // El panel de administración va sin prefijo de idioma y exige sesión.
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminSession(request);
+  // Viaje compartido desde la app: enlace privado, sin prefijo de idioma.
+  if (pathname.startsWith("/viaje/")) return;
 
   if (locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`))) return;
   request.nextUrl.pathname = `/${preferredLocale(request)}${pathname}`;

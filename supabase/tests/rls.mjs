@@ -296,6 +296,34 @@ check("conductor borra sus datos", !r.error, r.error ?? "");
 r = await db.query(`select (select count(*) from public.letsgo_pins where author_id = '${plain}')::int pins, (select count(*) from auth.users where id = '${plain}')::int users`);
 check("no quedan publicaciones ni usuario", r.rows[0].pins === 0 && r.rows[0].users === 0, JSON.stringify(r.rows[0]));
 
+// Viaje compartido en tiempo real
+const route = JSON.stringify([[4.6, -74.08], [4.61, -74.07]]);
+r = await as("authenticated", p3, `insert into public.letsgo_shares (name, dest_name, lat, lng, route) values ('Ana', 'Melgar', 4.6, -74.08, '${route}'::jsonb) returning id`);
+const share = r.rows?.[0]?.id;
+check("conductor crea un viaje compartido", !!share, r.error ?? "");
+r = await as("anon", null, `select name, dest_name, lat, status from public.letsgo_shared_trip('${share}')`);
+check("cualquiera con el enlace ve el viaje", r.rows?.[0]?.dest_name === "Melgar" && r.rows[0].status === "active", r.error ?? JSON.stringify(r));
+r = await as("anon", null, `select * from public.letsgo_shared_trip('${share}')`);
+check("el enlace no revela quién es el conductor", r.rows?.length === 1 && !("owner_id" in r.rows[0]), JSON.stringify(r.rows?.[0] ?? r));
+r = await as("anon", null, "select count(*)::int n from public.letsgo_shares");
+check("anon NO lista los viajes compartidos", !!r.error || r.rows?.[0]?.n === 0, r.error ?? "");
+r = await as("authenticated", p4, "select count(*)::int n from public.letsgo_shares");
+check("otro conductor NO ve viajes ajenos", r.rows?.[0]?.n === 0, r.error ?? JSON.stringify(r));
+r = await as("authenticated", p4, `update public.letsgo_shares set lat = 10 where id = '${share}' returning id`);
+check("otro conductor NO mueve el viaje", !r.rows?.length, r.error ?? "");
+r = await as("authenticated", p3, `update public.letsgo_shares set lat = 4.62, expires_at = now() + interval '30 days' where id = '${share}' returning lat, expires_at < now() + interval '13 hours' as capped`);
+check("el dueño actualiza la posición y el enlace dura máximo 12 h", r.rows?.[0]?.lat === 4.62 && r.rows[0].capped === true, r.error ?? JSON.stringify(r));
+r = await as("authenticated", p3, `update public.letsgo_shares set status = 'arrived' where id = '${share}' returning expires_at < now() + interval '61 minutes' as soon`);
+check("al llegar el enlace vence en una hora", r.rows?.[0]?.soon === true, r.error ?? JSON.stringify(r));
+r = await as("authenticated", p3, `update public.letsgo_shares set status = 'active' where id = '${share}' returning status`);
+check("un viaje terminado no se reactiva", r.rows?.[0]?.status === "arrived", r.error ?? JSON.stringify(r));
+r = await as("authenticated", p3, "insert into public.letsgo_shares (name) values ('Ana') returning id");
+r = await as("authenticated", p3, "insert into public.letsgo_shares (name) values ('Ana') returning id");
+r = await as("authenticated", p3, "select count(*)::int n from public.letsgo_shares where status = 'active'");
+check("un solo viaje activo por conductor", r.rows?.[0]?.n === 1, r.error ?? JSON.stringify(r));
+r = await as("anon", null, "select * from public.letsgo_shared_trip('00000000-0000-0000-0000-000000000000')");
+check("un enlace inventado no muestra nada", r.rows?.length === 0, r.error ?? "");
+
 // Configuración remota de Lets Go MyCar
 r = await as("anon", null, "select count(*)::int n from public.letsgo_config");
 check("anon lee la configuración de la app", !r.error, r.error ?? "");
