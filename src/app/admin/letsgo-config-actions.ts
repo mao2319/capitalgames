@@ -29,7 +29,9 @@ export async function saveLetsGoConfig(_: FormState, formData: FormData): Promis
     diamondEvery: Number(text("rewards-diamond") || NaN),
   };
 
-  const parsed = configSchema.safeParse({ sections, apps, icons, games, rewards });
+  const radio = { reportMinutes: Number(text("radio-minutes") || NaN) };
+
+  const parsed = configSchema.safeParse({ sections, apps, icons, games, rewards, radio });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
 
   const { data: current, error: readError } = await supabase.from("letsgo_config").select("version").eq("id", 1).maybeSingle();

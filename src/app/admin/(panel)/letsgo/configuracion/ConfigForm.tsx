@@ -42,6 +42,14 @@ export function ConfigForm({ config }: { config: LetsGoConfigData }) {
       </fieldset>
 
       <fieldset className={styles.fieldset}>
+        <legend>Radioteléfono</legend>
+        <label>Los reportes de voz duran (minutos)
+          <input type="number" name="radio-minutes" min={5} max={240} step={5} required defaultValue={config.radio?.reportMinutes ?? 30} />
+        </label>
+        <p className={styles.smallHint}>Después de este tiempo desaparecen de la sala y del mapa. Por defecto 30 minutos; el audio nunca se guarda.</p>
+      </fieldset>
+
+      <fieldset className={styles.fieldset}>
         <legend>Apps</legend>
         <p className={styles.smallHint}>Desactivada, la app desaparece del inicio y de CarPlay para todos. Si no subes icono, se usa el oficial del App Store.</p>
         <div className={styles.gameGrid}>

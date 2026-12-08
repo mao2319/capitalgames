@@ -17,6 +17,7 @@ Migraciones en `migrations/`, en orden:
 | `0023_letsgo_stars_reports.sql` | Lets Go Map: persona sospechosa y semáforos, respuestas en todos los reportes y estrellas de reconocimiento. |
 | `0024_letsgo_live_share.sql` | Lets Go Maps: compartir viaje o ubicación en tiempo real con un enlace (12 h máximo). |
 | `0025_letsgo_radio_reports.sql` | Radioteléfono: reportes de voz por ciudad (vencen en 2 h, sin audio), confirmaciones y denuncias con moderación. |
+| `0026_letsgo_radio_minutes.sql` | Radioteléfono: los reportes de voz duran 30 min por defecto, ajustable en Configuración (5–240 min). |
 
 ## Quién puede qué
 

@@ -298,7 +298,10 @@ check("no quedan publicaciones ni usuario", r.rows[0].pins === 0 && r.rows[0].us
 
 // Radioteléfono: reportes de voz
 const voice = "aaaaaaaa-0000-4000-8000-000000000001";
+let r2;
 r = await as("authenticated", p3, `insert into public.letsgo_radio_reports (id, city, category, latitude, longitude, duration, confirmations, hidden) values ('${voice}', 'bogota', 'traffic', 4.6, -74.08, 5, 99, true) returning author_name, confirmations, hidden`);
+r2 = await db.query(`select expires_at between created_at + interval '29 minutes' and created_at + interval '31 minutes' as ok from public.letsgo_radio_reports where id = '${voice}'`);
+check("el reporte de voz dura 30 minutos por defecto", r2.rows[0]?.ok === true, JSON.stringify(r2.rows));
 check("conductor guarda su reporte de voz con su apodo", r.rows?.[0]?.author_name === "Ayudador" && r.rows[0].confirmations === 0 && r.rows[0].hidden === false, r.error ?? JSON.stringify(r));
 r = await as("authenticated", p3, `insert into public.letsgo_radio_reports (id, city, category) values ('${voice}', 'bogota', 'accident') on conflict (id) do update set category = excluded.category returning category, latitude`);
 check("reintento con el mismo id actualiza la categoría sin duplicar", r.rows?.[0]?.category === "accident" && r.rows[0].latitude === 4.6, r.error ?? JSON.stringify(r));
