@@ -38,7 +38,7 @@ export default async function LetsGoPage() {
           );
         })}
       </div>
-      <h2>Lets Go Map</h2>
+      <h2>Lets Go Maps</h2>
       <div className={styles.gameGrid}>
         <Link href="/admin/letsgo/configuracion" className={styles.gameCard}>
           <span className={styles.gameEmoji} aria-hidden="true">🧩</span>

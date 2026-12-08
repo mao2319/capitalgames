@@ -28,7 +28,7 @@ export function ConfigForm({ config }: { config: LetsGoConfigData }) {
       </fieldset>
 
       <fieldset className={styles.fieldset}>
-        <legend>Recompensas de Lets Go Map</legend>
+        <legend>Recompensas de Lets Go Maps</legend>
         <label className={styles.check}>
           <input type="checkbox" name="rewards-enabled" defaultChecked={config.rewards.enabled} />
           <span><b>Dar monedas y diamantes al manejar</b></span>

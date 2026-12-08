@@ -154,7 +154,7 @@ export default function LiveTrip({ id, initial }: { id: string; initial: SharedT
     trip.status === "arrived" ? { text: "Llegó al destino", tone: styles.ok }
     : trip.status === "ended" ? { text: "Viaje terminado", tone: styles.off }
     : stale ? { text: "Sin señal reciente", tone: styles.warn }
-    : { text: "En camino · en vivo", tone: styles.live };
+    : { text: trip.dest_name ? "En camino · en vivo" : "En vivo", tone: styles.live };
   const destLink = trip.dest_lat != null && trip.dest_lng != null
     ? `https://maps.apple.com/?daddr=${trip.dest_lat.toFixed(6)},${trip.dest_lng.toFixed(6)}&q=${encodeURIComponent(trip.dest_name ?? "Destino")}`
     : null;
@@ -170,7 +170,7 @@ export default function LiveTrip({ id, initial }: { id: string; initial: SharedT
         <div className={styles.row}>
           <div className={styles.avatar} aria-hidden>{avatarEmoji(trip.avatar)}</div>
           <div className={styles.who}>
-            <strong>{trip.dest_name ? `${who} va a ${trip.dest_name}` : `Viaje de ${who}`}</strong>
+            <strong>{trip.dest_name ? `${who} va a ${trip.dest_name}` : `Ubicación en vivo de ${who}`}</strong>
             <span className={`${styles.badge} ${status.tone}`}>{status.text}</span>
           </div>
         </div>

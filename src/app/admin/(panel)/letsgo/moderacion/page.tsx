@@ -3,7 +3,7 @@ import { requireStaff } from "@/lib/admin";
 import { BlockedWords, ModerationButton } from "./ModerationForms";
 import styles from "../../../admin.module.css";
 
-export const metadata = { title: "Lets Go Map · Moderación" };
+export const metadata = { title: "Lets Go Maps · Moderación" };
 
 const dateFormat = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" });
 
@@ -16,7 +16,7 @@ type HelpMessage = { id: string; author_id: string; author_name: string; author_
 type Report = { pin_id: string; reason: string; created_at: string; reviewed: boolean; letsgo_pins: Pin | null };
 
 /**
- * Moderación de Lets Go Map (requisito de Apple para contenido de usuarios): publicaciones reportadas,
+ * Moderación de Lets Go Maps (requisito de Apple para contenido de usuarios): publicaciones reportadas,
  * expulsar conductores y palabras bloqueadas. Con 3 reportes una publicación se oculta sola hasta revisarla.
  */
 export default async function LetsGoModerationPage() {
@@ -50,7 +50,7 @@ export default async function LetsGoModerationPage() {
   return (
     <>
       <p className={styles.smallHint}><Link href="/admin/letsgo">← Lets Go MyCar</Link></p>
-      <h1>Lets Go Map · Moderación</h1>
+      <h1>Lets Go Maps · Moderación</h1>
       <p className={styles.hint}>
         Publicaciones de la comunidad (mensajes, notas de voz y reportes en la vía) que los conductores reportaron.
         Apple exige revisarlas en menos de 24 horas. Con 3 reportes se ocultan solas hasta que decidas: <b>borrar</b>,
