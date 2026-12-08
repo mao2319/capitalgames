@@ -13,6 +13,13 @@ type Pin = {
   hidden: boolean; created_at: string; expires_at: string;
 };
 type HelpMessage = { id: string; author_id: string; author_name: string; author_avatar: string; body: string | null; audio_path: string | null; reports: number; hidden: boolean; created_at: string };
+type RadioReport = {
+  id: string; author_id: string; author_name: string; author_avatar: string; city: string; category: string;
+  duration: number; transcript: string | null; reports: number; confirmations: number; hidden: boolean; created_at: string;
+};
+const RADIO_CATEGORY: Record<string, string> = {
+  traffic: "Tráfico", accident: "Accidente", hazard: "Peligro en la vía", blocked: "Vía bloqueada", closure: "Cierre vial", info: "Información",
+};
 type Report = { pin_id: string; reason: string; created_at: string; reviewed: boolean; letsgo_pins: Pin | null };
 
 /**
@@ -21,7 +28,7 @@ type Report = { pin_id: string; reason: string; created_at: string; reviewed: bo
  */
 export default async function LetsGoModerationPage() {
   const { supabase } = await requireStaff();
-  const [{ data: reports, error }, { data: words }, { data: helpMessages }] = await Promise.all([
+  const [{ data: reports, error }, { data: words }, { data: helpMessages }, { data: radioReports }] = await Promise.all([
     supabase
       .from("letsgo_pin_reports")
       .select("pin_id, reason, created_at, reviewed, letsgo_pins(id, kind, body, incident, subtype, audio_path, author_id, author_name, author_avatar, hidden, created_at, expires_at)")
@@ -32,6 +39,12 @@ export default async function LetsGoModerationPage() {
     supabase
       .from("letsgo_help_messages")
       .select("id, author_id, author_name, author_avatar, body, audio_path, reports, hidden, created_at")
+      .gt("reports", 0)
+      .order("reports", { ascending: false })
+      .limit(200),
+    supabase
+      .from("letsgo_radio_reports")
+      .select("id, author_id, author_name, author_avatar, city, category, duration, transcript, reports, confirmations, hidden, created_at")
       .gt("reports", 0)
       .order("reports", { ascending: false })
       .limit(200),
@@ -96,6 +109,31 @@ export default async function LetsGoModerationPage() {
               <ModerationButton action="deleteMessage" field="message" value={m.id} label="Borrar" danger confirmText="¿Borrar este mensaje?" />
               <ModerationButton action="ban" field="driver" value={m.author_id} label="Expulsar conductor" danger
                 confirmText={`¿Expulsar a ${m.author_name}? No podrá volver a publicar y se borrarán sus publicaciones.`} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <h2>Radioteléfono · reportes de voz denunciados</h2>
+      <p className={styles.smallHint}>El audio no se guarda: se revisa la categoría, el autor y la transcripción si existe. Vencen a las 2 horas.</p>
+      {(radioReports ?? []).length === 0 && <p className={styles.ok}>No hay reportes de voz denunciados.</p>}
+      <div className={styles.cards}>
+        {((radioReports ?? []) as RadioReport[]).map((r) => (
+          <div key={r.id} className={styles.itemRow}>
+            <div className={styles.itemHead}>
+              <span className={styles.itemSummary}>
+                <b>{r.author_avatar.startsWith("f:") ? "🚗" : r.author_avatar} {r.author_name}</b> · {RADIO_CATEGORY[r.category] ?? r.category} · {r.city}
+              </span>
+              <span className={styles.badge}>{r.reports} {r.reports === 1 ? "denuncia" : "denuncias"}{r.hidden ? " · oculto" : ""}</span>
+            </div>
+            {r.transcript && <p>“{r.transcript}”</p>}
+            <p className={styles.smallHint}>
+              {dateFormat.format(new Date(r.created_at))} · {Math.round(r.duration)} s · {r.confirmations} confirmaciones
+            </p>
+            <div className={styles.rowActions}>
+              <ModerationButton action="restoreRadio" field="radio" value={r.id} label="Restaurar" />
+              <ModerationButton action="deleteRadio" field="radio" value={r.id} label="Borrar" danger confirmText="¿Borrar este reporte de voz?" />
+              <ModerationButton action="ban" field="driver" value={r.author_id} label="Expulsar conductor" danger
+                confirmText={`¿Expulsar a ${r.author_name}? No podrá volver a publicar ni hablar en la radio.`} />
             </div>
           </div>
         ))}

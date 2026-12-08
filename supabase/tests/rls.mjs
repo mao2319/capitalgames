@@ -296,6 +296,43 @@ check("conductor borra sus datos", !r.error, r.error ?? "");
 r = await db.query(`select (select count(*) from public.letsgo_pins where author_id = '${plain}')::int pins, (select count(*) from auth.users where id = '${plain}')::int users`);
 check("no quedan publicaciones ni usuario", r.rows[0].pins === 0 && r.rows[0].users === 0, JSON.stringify(r.rows[0]));
 
+// Radioteléfono: reportes de voz
+const voice = "aaaaaaaa-0000-4000-8000-000000000001";
+r = await as("authenticated", p3, `insert into public.letsgo_radio_reports (id, city, category, latitude, longitude, duration, confirmations, hidden) values ('${voice}', 'bogota', 'traffic', 4.6, -74.08, 5, 99, true) returning author_name, confirmations, hidden`);
+check("conductor guarda su reporte de voz con su apodo", r.rows?.[0]?.author_name === "Ayudador" && r.rows[0].confirmations === 0 && r.rows[0].hidden === false, r.error ?? JSON.stringify(r));
+r = await as("authenticated", p3, `insert into public.letsgo_radio_reports (id, city, category) values ('${voice}', 'bogota', 'accident') on conflict (id) do update set category = excluded.category returning category, latitude`);
+check("reintento con el mismo id actualiza la categoría sin duplicar", r.rows?.[0]?.category === "accident" && r.rows[0].latitude === 4.6, r.error ?? JSON.stringify(r));
+r = await db.query(`select count(*)::int n from public.letsgo_radio_reports where id = '${voice}'`);
+check("un solo reporte por transmisión", r.rows[0].n === 1);
+r = await as("authenticated", p4, `insert into public.letsgo_radio_reports (id, city, category) values ('${voice}', 'bogota', 'info') on conflict (id) do update set category = excluded.category returning id`);
+check("otro conductor NO reescribe el reporte", !!r.error || !r.rows?.length, r.error ?? "");
+r = await as("authenticated", p4, `insert into public.letsgo_radio_reports (id, author_id, city) values (gen_random_uuid(), '${p3}', 'bogota') returning id`);
+check("NO se crea a nombre de otro", !!r.error, r.error ?? "");
+r = await as("authenticated", p3, `insert into public.letsgo_radio_reports (id, city) values (gen_random_uuid(), 'narnia') returning id`);
+check("ciudad desconocida rechazada", !!r.error, r.error ?? "");
+r = await as("anon", null, "select count(*)::int n from public.letsgo_radio_reports");
+check("anon NO lee reportes de voz", !!r.error || r.rows?.[0]?.n === 0, r.error ?? "");
+r = await as("authenticated", p4, `select category from public.letsgo_radio_reports where city = 'bogota'`);
+check("otro conductor de la ciudad lo ve", r.rows?.some((x) => x.category === "accident"), r.error ?? JSON.stringify(r));
+r = await as("authenticated", p3, `update public.letsgo_radio_reports set confirmations = 50, expires_at = now() + interval '30 days' where id = '${voice}' returning confirmations, expires_at < now() + interval '3 hours' as ok`);
+check("el autor NO infla confirmaciones ni alarga la vigencia", r.rows?.[0]?.confirmations === 0 && r.rows[0].ok === true, r.error ?? JSON.stringify(r));
+r = await as("authenticated", p3, `insert into public.letsgo_radio_report_votes (report_id) values ('${voice}') returning report_id`);
+check("NO se confirma el propio reporte", !!r.error, r.error ?? "");
+r = await as("authenticated", p4, `insert into public.letsgo_radio_report_votes (report_id) values ('${voice}') returning report_id`);
+r = await as("authenticated", p4, `insert into public.letsgo_radio_report_votes (report_id) values ('${voice}') returning report_id`);
+check("una confirmación por conductor", !!r.error, r.error ?? "");
+r = await db.query(`select confirmations from public.letsgo_radio_reports where id = '${voice}'`);
+check("la confirmación suma 1", r.rows[0].confirmations === 1, JSON.stringify(r.rows));
+for (const who of [p2, p4, admin]) await as("authenticated", who, `insert into public.letsgo_radio_report_flags (report_id) values ('${voice}')`);
+r = await db.query(`select reports, hidden from public.letsgo_radio_reports where id = '${voice}'`);
+check("con 3 denuncias se oculta", r.rows[0].reports === 3 && r.rows[0].hidden === true, JSON.stringify(r.rows));
+r = await as("authenticated", p4, `select count(*)::int n from public.letsgo_radio_reports where id = '${voice}'`);
+check("oculto: los demás ya no lo ven", r.rows?.[0]?.n === 0, r.error ?? JSON.stringify(r));
+r = await as("authenticated", p4, "select count(*)::int n from public.letsgo_radio_report_flags");
+check("las denuncias solo las ve el equipo", r.rows?.[0]?.n === 0, r.error ?? JSON.stringify(r));
+r = await as("authenticated", admin, `update public.letsgo_radio_reports set hidden = false where id = '${voice}' returning hidden`);
+check("el equipo restaura un reporte", r.rows?.[0]?.hidden === false, r.error ?? JSON.stringify(r));
+
 // Viaje compartido en tiempo real
 const route = JSON.stringify([[4.6, -74.08], [4.61, -74.07]]);
 r = await as("authenticated", p3, `insert into public.letsgo_shares (name, dest_name, lat, lng, route) values ('Ana', 'Melgar', 4.6, -74.08, '${route}'::jsonb) returning id`);

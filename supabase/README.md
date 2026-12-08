@@ -15,6 +15,8 @@ Migraciones en `migrations/`, en orden:
 | `0021_letsgo_help_tolls.sql` | Lets Go Map: solicitudes de ayuda con chat y moderación, y peajes editables. |
 | `0022_letsgo_replies.sql` | Lets Go Map: responder con texto o voz a mensajes y notas de voz, e historial de mis reportes. |
 | `0023_letsgo_stars_reports.sql` | Lets Go Map: persona sospechosa y semáforos, respuestas en todos los reportes y estrellas de reconocimiento. |
+| `0024_letsgo_live_share.sql` | Lets Go Maps: compartir viaje o ubicación en tiempo real con un enlace (12 h máximo). |
+| `0025_letsgo_radio_reports.sql` | Radioteléfono: reportes de voz por ciudad (vencen en 2 h, sin audio), confirmaciones y denuncias con moderación. |
 
 ## Quién puede qué
 

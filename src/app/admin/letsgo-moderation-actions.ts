@@ -42,7 +42,29 @@ export async function banMapDriver(_: FormState, formData: FormData): Promise<Fo
   const { error } = await supabase.from("letsgo_drivers").update({ banned: true, sharing: false }).eq("id", id.data);
   if (error) return { ok: false, message: "No se pudo expulsar al conductor." };
   await supabase.from("letsgo_pins").delete().eq("author_id", id.data);
+  await supabase.from("letsgo_radio_reports").delete().eq("author_id", id.data);
   return done("Conductor expulsado y sus publicaciones eliminadas.");
+}
+
+/** Borra un reporte de voz del Radioteléfono. */
+export async function deleteRadioReport(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff();
+  const id = uuid.safeParse(formData.get("radio"));
+  if (!id.success) return { ok: false, message: "Reporte no válido." };
+  const { error } = await supabase.from("letsgo_radio_reports").delete().eq("id", id.data);
+  if (error) return { ok: false, message: "No se pudo borrar." };
+  return done("Reporte de voz eliminado.");
+}
+
+/** Restaura un reporte de voz ocultado por denuncias y marca las denuncias como revisadas. */
+export async function restoreRadioReport(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff();
+  const id = uuid.safeParse(formData.get("radio"));
+  if (!id.success) return { ok: false, message: "Reporte no válido." };
+  await supabase.from("letsgo_radio_report_flags").update({ reviewed: true }).eq("report_id", id.data);
+  const { error } = await supabase.from("letsgo_radio_reports").update({ hidden: false }).eq("id", id.data);
+  if (error) return { ok: false, message: "No se pudo restaurar." };
+  return done("Reporte de voz restaurado.");
 }
 
 /** Borra un mensaje del chat de ayuda. */
