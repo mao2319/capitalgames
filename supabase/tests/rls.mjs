@@ -336,6 +336,38 @@ check("las denuncias solo las ve el equipo", r.rows?.[0]?.n === 0, r.error ?? JS
 r = await as("authenticated", admin, `update public.letsgo_radio_reports set hidden = false where id = '${voice}' returning hidden`);
 check("el equipo restaura un reporte", r.rows?.[0]?.hidden === false, r.error ?? JSON.stringify(r));
 
+// Chat privado y bandeja
+await as("authenticated", p4, "insert into public.letsgo_drivers (nickname, avatar) values ('Rutero', 'f:fox') on conflict (id) do nothing");
+r = await as("authenticated", p3, `insert into public.letsgo_direct_messages (to_id, body) values ('${p4}', '  Hola, gracias por la ayuda  ') returning id, body`);
+const dm = r.rows?.[0]?.id;
+check("conductor envía un mensaje privado", !!dm && r.rows[0].body === "Hola, gracias por la ayuda", r.error ?? JSON.stringify(r));
+r = await as("authenticated", p3, `insert into public.letsgo_direct_messages (from_id, to_id, body) values ('${p4}', '${p3}', 'suplanto') returning id`);
+check("NO se escribe a nombre de otro", !!r.error, r.error ?? "");
+r = await as("authenticated", p3, `insert into public.letsgo_direct_messages (to_id, body) values ('${p3}', 'yo mismo') returning id`);
+check("NO se escribe a sí mismo", !!r.error, r.error ?? "");
+r = await as("authenticated", p2, `select count(*)::int n from public.letsgo_direct_messages where id = '${dm}'`);
+check("un tercero NO lee el chat", r.rows?.[0]?.n === 0, r.error ?? JSON.stringify(r));
+r = await as("anon", null, "select count(*)::int n from public.letsgo_direct_messages");
+check("anon NO lee chats", !!r.error || r.rows?.[0]?.n === 0, r.error ?? "");
+r = await as("authenticated", p4, "select other_name, unread, last_from_me from public.letsgo_my_threads()");
+check("la bandeja muestra la conversación sin leer", r.rows?.[0]?.other_name === "Ayudador" && r.rows[0].unread === 1 && r.rows[0].last_from_me === false, r.error ?? JSON.stringify(r));
+r = await as("authenticated", p4, `update public.letsgo_direct_messages set read_at = now(), body = 'cambiado' where id = '${dm}' returning body, read_at is not null as read`);
+check("el destinatario marca leído sin cambiar el texto", r.rows?.[0]?.read === true && r.rows[0].body === "Hola, gracias por la ayuda", r.error ?? JSON.stringify(r));
+r = await as("authenticated", p3, `update public.letsgo_direct_messages set body = 'editado' where id = '${dm}' returning id`);
+check("el remitente NO edita lo enviado", !r.rows?.length, r.error ?? JSON.stringify(r));
+r = await as("authenticated", p2, `insert into public.letsgo_direct_message_flags (message_id) values ('${dm}')`);
+check("solo el destinatario denuncia", !!r.error, r.error ?? "");
+r = await as("authenticated", p4, `insert into public.letsgo_direct_message_flags (message_id) values ('${dm}')`);
+r = await as("authenticated", p4, `select count(*)::int n from public.letsgo_direct_messages where id = '${dm}'`);
+check("denunciado: se oculta al destinatario", r.rows?.[0]?.n === 0, r.error ?? JSON.stringify(r));
+r = await as("authenticated", admin, `select reports, hidden from public.letsgo_direct_messages where id = '${dm}'`);
+check("el equipo lo ve para moderar", r.rows?.[0]?.hidden === true && r.rows[0].reports === 1, r.error ?? JSON.stringify(r));
+await as("authenticated", p4, `insert into public.letsgo_stars (to_id) values ('${p3}')`);
+r = await as("authenticated", p3, "select from_name from public.letsgo_my_received_stars()");
+check("bandeja de estrellas recibidas con quién la dio", r.rows?.some((x) => x.from_name === "Rutero"), r.error ?? JSON.stringify(r));
+r = await as("authenticated", p4, `select nickname from public.letsgo_driver_card('${p3}')`);
+check("perfil público para abrir chat", r.rows?.[0]?.nickname === "Ayudador", r.error ?? JSON.stringify(r));
+
 // Viaje compartido en tiempo real
 const route = JSON.stringify([[4.6, -74.08], [4.61, -74.07]]);
 r = await as("authenticated", p3, `insert into public.letsgo_shares (name, dest_name, lat, lng, route) values ('Ana', 'Melgar', 4.6, -74.08, '${route}'::jsonb) returning id`);

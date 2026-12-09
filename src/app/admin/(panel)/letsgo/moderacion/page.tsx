@@ -17,6 +17,7 @@ type RadioReport = {
   id: string; author_id: string; author_name: string; author_avatar: string; city: string; category: string;
   duration: number; transcript: string | null; reports: number; confirmations: number; hidden: boolean; created_at: string;
 };
+type DirectMessage = { id: string; from_id: string; body: string; reports: number; hidden: boolean; created_at: string };
 const RADIO_CATEGORY: Record<string, string> = {
   traffic: "Tráfico", accident: "Accidente", hazard: "Peligro en la vía", blocked: "Vía bloqueada", closure: "Cierre vial", info: "Información",
 };
@@ -28,7 +29,7 @@ type Report = { pin_id: string; reason: string; created_at: string; reviewed: bo
  */
 export default async function LetsGoModerationPage() {
   const { supabase } = await requireStaff();
-  const [{ data: reports, error }, { data: words }, { data: helpMessages }, { data: radioReports }] = await Promise.all([
+  const [{ data: reports, error }, { data: words }, { data: helpMessages }, { data: radioReports }, { data: directMessages }] = await Promise.all([
     supabase
       .from("letsgo_pin_reports")
       .select("pin_id, reason, created_at, reviewed, letsgo_pins(id, kind, body, incident, subtype, audio_path, author_id, author_name, author_avatar, hidden, created_at, expires_at)")
@@ -47,6 +48,12 @@ export default async function LetsGoModerationPage() {
       .select("id, author_id, author_name, author_avatar, city, category, duration, transcript, reports, confirmations, hidden, created_at")
       .gt("reports", 0)
       .order("reports", { ascending: false })
+      .limit(200),
+    supabase
+      .from("letsgo_direct_messages")
+      .select("id, from_id, body, reports, hidden, created_at")
+      .gt("reports", 0)
+      .order("created_at", { ascending: false })
       .limit(200),
   ]);
 
@@ -134,6 +141,27 @@ export default async function LetsGoModerationPage() {
               <ModerationButton action="deleteRadio" field="radio" value={r.id} label="Borrar" danger confirmText="¿Borrar este reporte de voz?" />
               <ModerationButton action="ban" field="driver" value={r.author_id} label="Expulsar conductor" danger
                 confirmText={`¿Expulsar a ${r.author_name}? No podrá volver a publicar ni hablar en la radio.`} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <h2>Mensajes privados denunciados</h2>
+      <p className={styles.smallHint}>Solo se muestran los que el destinatario denunció (se ocultan al denunciarlos). Los demás chats son privados.</p>
+      {(directMessages ?? []).length === 0 && <p className={styles.ok}>No hay mensajes privados denunciados.</p>}
+      <div className={styles.cards}>
+        {((directMessages ?? []) as DirectMessage[]).map((m) => (
+          <div key={m.id} className={styles.itemRow}>
+            <div className={styles.itemHead}>
+              <span className={styles.itemSummary}>Mensaje privado</span>
+              <span className={styles.badge}>{m.reports} {m.reports === 1 ? "denuncia" : "denuncias"}{m.hidden ? " · oculto" : ""}</span>
+            </div>
+            <p>“{m.body}”</p>
+            <p className={styles.smallHint}>Enviado {dateFormat.format(new Date(m.created_at))}</p>
+            <div className={styles.rowActions}>
+              <ModerationButton action="restoreDm" field="dm" value={m.id} label="Restaurar" />
+              <ModerationButton action="deleteDm" field="dm" value={m.id} label="Borrar" danger confirmText="¿Borrar este mensaje privado?" />
+              <ModerationButton action="ban" field="driver" value={m.from_id} label="Expulsar remitente" danger
+                confirmText="¿Expulsar a quien envió este mensaje? No podrá volver a publicar ni escribir." />
             </div>
           </div>
         ))}

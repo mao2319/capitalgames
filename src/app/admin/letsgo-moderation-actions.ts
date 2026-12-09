@@ -43,7 +43,29 @@ export async function banMapDriver(_: FormState, formData: FormData): Promise<Fo
   if (error) return { ok: false, message: "No se pudo expulsar al conductor." };
   await supabase.from("letsgo_pins").delete().eq("author_id", id.data);
   await supabase.from("letsgo_radio_reports").delete().eq("author_id", id.data);
+  await supabase.from("letsgo_direct_messages").delete().eq("from_id", id.data);
   return done("Conductor expulsado y sus publicaciones eliminadas.");
+}
+
+/** Borra un mensaje privado denunciado. */
+export async function deleteDirectMessage(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff();
+  const id = uuid.safeParse(formData.get("dm"));
+  if (!id.success) return { ok: false, message: "Mensaje no válido." };
+  const { error } = await supabase.from("letsgo_direct_messages").delete().eq("id", id.data);
+  if (error) return { ok: false, message: "No se pudo borrar." };
+  return done("Mensaje privado eliminado.");
+}
+
+/** Restaura un mensaje privado denunciado (vuelve a verlo el destinatario). */
+export async function restoreDirectMessage(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff();
+  const id = uuid.safeParse(formData.get("dm"));
+  if (!id.success) return { ok: false, message: "Mensaje no válido." };
+  await supabase.from("letsgo_direct_message_flags").update({ reviewed: true }).eq("message_id", id.data);
+  const { error } = await supabase.from("letsgo_direct_messages").update({ hidden: false, reports: 0 }).eq("id", id.data);
+  if (error) return { ok: false, message: "No se pudo restaurar." };
+  return done("Mensaje privado restaurado.");
 }
 
 /** Borra un reporte de voz del Radioteléfono. */
