@@ -17,7 +17,8 @@ type RadioReport = {
   id: string; author_id: string; author_name: string; author_avatar: string; city: string; category: string;
   duration: number; transcript: string | null; reports: number; confirmations: number; hidden: boolean; created_at: string;
 };
-type DirectMessage = { id: string; from_id: string; body: string; reports: number; hidden: boolean; created_at: string };
+type ChannelMessage = { id: string; channel: string; author_id: string; author_name: string; author_avatar: string; body: string; reports: number; hidden: boolean; created_at: string };
+type DirectMessage = { id: string; from_id: string; body: string | null; audio_path?: string | null; reports: number; hidden: boolean; created_at: string };
 const RADIO_CATEGORY: Record<string, string> = {
   traffic: "Tráfico", accident: "Accidente", hazard: "Peligro en la vía", blocked: "Vía bloqueada", closure: "Cierre vial", info: "Información",
 };
@@ -29,7 +30,7 @@ type Report = { pin_id: string; reason: string; created_at: string; reviewed: bo
  */
 export default async function LetsGoModerationPage() {
   const { supabase } = await requireStaff();
-  const [{ data: reports, error }, { data: words }, { data: helpMessages }, { data: radioReports }, { data: directMessages }] = await Promise.all([
+  const [{ data: reports, error }, { data: words }, { data: helpMessages }, { data: radioReports }, { data: directMessages }, { data: channelMessages }] = await Promise.all([
     supabase
       .from("letsgo_pin_reports")
       .select("pin_id, reason, created_at, reviewed, letsgo_pins(id, kind, body, incident, subtype, audio_path, author_id, author_name, author_avatar, hidden, created_at, expires_at)")
@@ -51,9 +52,16 @@ export default async function LetsGoModerationPage() {
       .limit(200),
     supabase
       .from("letsgo_direct_messages")
-      .select("id, from_id, body, reports, hidden, created_at")
+      .select("*")
       .gt("reports", 0)
       .order("created_at", { ascending: false })
+      .limit(200),
+    // Chat de las salas de la Radio (0033). Sin la migración la consulta falla y la sección queda vacía.
+    supabase
+      .from("letsgo_channel_messages")
+      .select("id, channel, author_id, author_name, author_avatar, body, reports, hidden, created_at")
+      .gt("reports", 0)
+      .order("reports", { ascending: false })
       .limit(200),
   ]);
 
@@ -155,13 +163,38 @@ export default async function LetsGoModerationPage() {
               <span className={styles.itemSummary}>Mensaje privado</span>
               <span className={styles.badge}>{m.reports} {m.reports === 1 ? "denuncia" : "denuncias"}{m.hidden ? " · oculto" : ""}</span>
             </div>
-            <p>“{m.body}”</p>
+            {m.body && <p>“{m.body}”</p>}
+            {m.audio_path && <p className={styles.smallHint}>Nota de voz: <code>{m.audio_path}</code></p>}
             <p className={styles.smallHint}>Enviado {dateFormat.format(new Date(m.created_at))}</p>
             <div className={styles.rowActions}>
               <ModerationButton action="restoreDm" field="dm" value={m.id} label="Restaurar" />
               <ModerationButton action="deleteDm" field="dm" value={m.id} label="Borrar" danger confirmText="¿Borrar este mensaje privado?" />
               <ModerationButton action="ban" field="driver" value={m.from_id} label="Expulsar remitente" danger
                 confirmText="¿Expulsar a quien envió este mensaje? No podrá volver a publicar ni escribir." />
+            </div>
+          </div>
+        ))}
+      </div>
+      <h2>Chat de las salas de la Radio · mensajes denunciados</h2>
+      <p className={styles.smallHint}>Salas públicas por ciudad y salas privadas. Con 3 denuncias el mensaje se oculta hasta revisarlo.</p>
+      {(channelMessages ?? []).length === 0 && <p className={styles.ok}>No hay mensajes del chat denunciados.</p>}
+      <div className={styles.cards}>
+        {((channelMessages ?? []) as ChannelMessage[]).map((m) => (
+          <div key={m.id} className={styles.itemRow}>
+            <div className={styles.itemHead}>
+              <span className={styles.itemSummary}>
+                <b>{m.author_avatar.startsWith("f:") || !m.author_avatar ? "🚗" : m.author_avatar} {m.author_name}</b> ·{" "}
+                {m.channel.startsWith("room-") ? "Sala privada" : `Sala pública · ${m.channel.slice(5)}`}
+              </span>
+              <span className={styles.badge}>{m.reports} {m.reports === 1 ? "denuncia" : "denuncias"}{m.hidden ? " · oculto" : ""}</span>
+            </div>
+            <p>“{m.body}”</p>
+            <p className={styles.smallHint}>Enviado {dateFormat.format(new Date(m.created_at))}</p>
+            <div className={styles.rowActions}>
+              <ModerationButton action="restoreChat" field="chat" value={m.id} label="Restaurar" />
+              <ModerationButton action="deleteChat" field="chat" value={m.id} label="Borrar" danger confirmText="¿Borrar este mensaje del chat?" />
+              <ModerationButton action="ban" field="driver" value={m.author_id} label="Expulsar conductor" danger
+                confirmText={`¿Expulsar a ${m.author_name}? No podrá volver a publicar ni escribir en las salas.`} />
             </div>
           </div>
         ))}

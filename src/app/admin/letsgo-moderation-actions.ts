@@ -44,6 +44,7 @@ export async function banMapDriver(_: FormState, formData: FormData): Promise<Fo
   await supabase.from("letsgo_pins").delete().eq("author_id", id.data);
   await supabase.from("letsgo_radio_reports").delete().eq("author_id", id.data);
   await supabase.from("letsgo_direct_messages").delete().eq("from_id", id.data);
+  await supabase.from("letsgo_channel_messages").delete().eq("author_id", id.data);
   return done("Conductor expulsado y sus publicaciones eliminadas.");
 }
 
@@ -52,6 +53,10 @@ export async function deleteDirectMessage(_: FormState, formData: FormData): Pro
   const { supabase } = await requireStaff();
   const id = uuid.safeParse(formData.get("dm"));
   if (!id.success) return { ok: false, message: "Mensaje no válido." };
+  // Nota de voz privada (0032): se borra también el audio.
+  const { data: dm } = await supabase.from("letsgo_direct_messages").select("*").eq("id", id.data).maybeSingle();
+  const audio = (dm as { audio_path?: string | null } | null)?.audio_path;
+  if (audio) await supabase.storage.from("letsgo-audio").remove([audio]);
   const { error } = await supabase.from("letsgo_direct_messages").delete().eq("id", id.data);
   if (error) return { ok: false, message: "No se pudo borrar." };
   return done("Mensaje privado eliminado.");
@@ -127,4 +132,25 @@ export async function removeBlockedWord(_: FormState, formData: FormData): Promi
   const { error } = await supabase.from("letsgo_blocked_words").delete().eq("word", word);
   if (error) return { ok: false, message: "No se pudo quitar." };
   return done(`«${word}» desbloqueada.`);
+}
+
+/** Borra un mensaje denunciado del chat de una sala de la Radio (0033). */
+export async function deleteChannelMessage(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff();
+  const id = uuid.safeParse(formData.get("chat"));
+  if (!id.success) return { ok: false, message: "Mensaje no válido." };
+  const { error } = await supabase.from("letsgo_channel_messages").delete().eq("id", id.data);
+  if (error) return { ok: false, message: "No se pudo borrar." };
+  return done("Mensaje del chat eliminado.");
+}
+
+/** Restaura un mensaje del chat de una sala (vuelve a verse en la sala). */
+export async function restoreChannelMessage(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff();
+  const id = uuid.safeParse(formData.get("chat"));
+  if (!id.success) return { ok: false, message: "Mensaje no válido." };
+  await supabase.from("letsgo_channel_message_flags").delete().eq("message_id", id.data);
+  const { error } = await supabase.from("letsgo_channel_messages").update({ hidden: false, reports: 0 }).eq("id", id.data);
+  if (error) return { ok: false, message: "No se pudo restaurar." };
+  return done("Mensaje del chat restaurado.");
 }

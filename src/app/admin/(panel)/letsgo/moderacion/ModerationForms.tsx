@@ -1,6 +1,6 @@
 "use client";
 
-import { addBlockedWord, banMapDriver, deleteHelpMessage, deleteMapPin, deleteDirectMessage, deleteRadioReport, removeBlockedWord, restoreDirectMessage, restoreHelpMessage, restoreMapPin, restoreRadioReport } from "../../../letsgo-moderation-actions";
+import { addBlockedWord, banMapDriver, deleteChannelMessage, deleteHelpMessage, deleteMapPin, deleteDirectMessage, deleteRadioReport, removeBlockedWord, restoreChannelMessage, restoreDirectMessage, restoreHelpMessage, restoreMapPin, restoreRadioReport } from "../../../letsgo-moderation-actions";
 import { useAdminForm } from "../../../useAdminForm";
 import styles from "../../../admin.module.css";
 
@@ -8,15 +8,16 @@ import styles from "../../../admin.module.css";
 export function ModerationButton({
   action, field, value, label, confirmText, danger = false,
 }: {
-  action: "delete" | "restore" | "ban" | "deleteMessage" | "restoreMessage" | "deleteRadio" | "restoreRadio" | "deleteDm" | "restoreDm";
-  field: "pin" | "driver" | "message" | "radio" | "dm";
+  action: "delete" | "restore" | "ban" | "deleteMessage" | "restoreMessage" | "deleteRadio" | "restoreRadio" | "deleteDm" | "restoreDm" | "deleteChat" | "restoreChat";
+  field: "pin" | "driver" | "message" | "radio" | "dm" | "chat";
   value: string;
   label: string;
   confirmText?: string;
   danger?: boolean;
 }) {
   const fn = { delete: deleteMapPin, restore: restoreMapPin, ban: banMapDriver, deleteMessage: deleteHelpMessage, restoreMessage: restoreHelpMessage,
-    deleteRadio: deleteRadioReport, restoreRadio: restoreRadioReport, deleteDm: deleteDirectMessage, restoreDm: restoreDirectMessage }[action];
+    deleteRadio: deleteRadioReport, restoreRadio: restoreRadioReport, deleteDm: deleteDirectMessage, restoreDm: restoreDirectMessage,
+    deleteChat: deleteChannelMessage, restoreChat: restoreChannelMessage }[action];
   const { state, pending, onSubmit } = useAdminForm(fn);
   return (
     <form
