@@ -1,4 +1,5 @@
-// Lets Go MyCar · Radioteléfono: entrega el permiso (token de LiveKit) para entrar a la sala de una ciudad.
+// Lets Go MyCar · Radioteléfono: entrega el permiso (token de LiveKit) para entrar a la sala de una ciudad
+// ({ city }) o a una sala privada de la que el conductor es miembro ({ room: uuid }, migración 0031).
 //
 // - Solo conductores con sesión de Supabase (anónima o con correo). Los suspendidos no entran.
 // - La identidad en la sala es el id del conductor; se muestran solo apodo y avatar.
@@ -58,10 +59,23 @@ Deno.serve(async (req) => {
   const user = await userResponse.json() as { id?: string };
   if (!user.id) return json({ error: "not_authenticated" }, 401);
 
-  let body: { city?: string } = {};
+  let body: { city?: string; room?: string } = {};
   try { body = await req.json(); } catch { /* cuerpo vacío */ }
   const city = String(body.city ?? "");
-  if (!CITIES.has(city)) return json({ error: "unknown_city" }, 400);
+  const roomId = String(body.room ?? "");
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(roomId);
+  // Sala privada: solo sus miembros, y solo mientras no haya vencido (RLS: el conductor ve sus propias salas).
+  if (roomId) {
+    if (!isUuid) return json({ error: "unknown_room" }, 400);
+    const roomResponse = await fetch(
+      `${supabaseUrl}/rest/v1/letsgo_radio_rooms?select=id,expires_at&id=eq.${roomId}&expires_at=gt.${encodeURIComponent(new Date().toISOString())}`,
+      { headers: { Authorization: authorization, apikey: anonKey } },
+    );
+    const rooms = roomResponse.ok ? await roomResponse.json() as { id: string }[] : [];
+    if (rooms.length === 0) return json({ error: "not_a_member" }, 403);
+  } else if (!CITIES.has(city)) {
+    return json({ error: "unknown_city" }, 400);
+  }
 
   // Perfil público y suspensión (con los permisos del propio conductor).
   const profileResponse = await fetch(`${supabaseUrl}/rest/v1/letsgo_drivers?select=nickname,avatar,banned&id=eq.${user.id}`, {
@@ -72,7 +86,7 @@ Deno.serve(async (req) => {
   if (profile?.banned) return json({ error: "banned" }, 403);
 
   const now = Math.floor(Date.now() / 1000);
-  const room = `radio-${city}`;
+  const room = roomId ? `room-${roomId.toLowerCase()}` : `radio-${city}`;
   const token = await liveKitToken(apiKey, secret, {
     iss: apiKey,
     sub: user.id,

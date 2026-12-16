@@ -50,6 +50,16 @@ export default async function LetsGoPage() {
           <span className={styles.gameTitle}>Moderación de la comunidad</span>
           <span className={styles.smallHint}>Mensajes, notas de voz y reportes en la vía reportados por los conductores, expulsiones y palabras bloqueadas.</span>
         </Link>
+        <Link href="/admin/letsgo/proveedores" className={styles.gameCard}>
+          <span className={styles.gameEmoji} aria-hidden="true">🛻</span>
+          <span className={styles.gameTitle}>Proveedores de servicio</span>
+          <span className={styles.smallHint}>Grúas, ambulancias, policía y talleres registrados, solicitudes de servicio activas y bajas.</span>
+        </Link>
+        <Link href="/admin/letsgo/salas" className={styles.gameCard}>
+          <span className={styles.gameEmoji} aria-hidden="true">📻</span>
+          <span className={styles.gameTitle}>Salas de radio</span>
+          <span className={styles.smallHint}>Salas privadas de empresas y flotas: miembros, administrador y su licencia, y días de vencimiento.</span>
+        </Link>
       </div>
       <p className={styles.smallHint}>
         La app consulta <code>/api/letsgo/knowledge/manifest.json</code> ·{" "}

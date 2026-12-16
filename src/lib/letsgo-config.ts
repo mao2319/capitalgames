@@ -59,6 +59,8 @@ const rewardsSchema = z.object({
 /** Radioteléfono: cuánto duran los reportes de voz en la sala y en el mapa. */
 const radioSchema = z.object({
   reportMinutes: z.number({ error: "Escribe cuántos minutos duran los reportes de voz." }).int().min(5, "Mínimo 5 minutos.").max(240, "Máximo 240 minutos."),
+  /** Días que dura una sala privada antes de vencer (se edita en «Salas de radio»; la base usa el mismo valor). */
+  roomDays: z.number({ error: "Escribe cuántos días dura una sala." }).int().min(1, "Mínimo 1 día.").max(365, "Máximo 365 días.").optional(),
 });
 
 export const configSchema = z.object({
@@ -81,7 +83,7 @@ export const DEFAULT_CONFIG: LetsGoConfigData = {
   icons: { map: "", radio: "", karaoke: "" },
   games: {},
   rewards: { enabled: false, spacing: 300, diamondEvery: 5 },
-  radio: { reportMinutes: 30 },
+  radio: { reportMinutes: 30, roomDays: 30 },
 };
 
 /** Mezcla lo guardado con los valores por defecto (apps nuevas aparecen activas). */
@@ -98,6 +100,6 @@ export function withDefaults(raw: unknown): LetsGoConfigData {
     icons: { ...DEFAULT_CONFIG.icons, ...(data.icons ?? {}) },
     games: data.games ?? {},
     rewards: data.rewards ?? DEFAULT_CONFIG.rewards,
-    radio: data.radio ?? DEFAULT_CONFIG.radio,
+    radio: { reportMinutes: 30, roomDays: 30, ...(data.radio ?? {}) },
   };
 }

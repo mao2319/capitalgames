@@ -15,6 +15,8 @@ export async function GET() {
     apps: data.apps.map((app) => ({ host: app.host, enabled: app.enabled, icon: url(app.icon) })),
     icons: { map: url(data.icons.map), radio: url(data.icons.radio), karaoke: url(data.icons.karaoke) },
     rewards: data.rewards,
+    // Duración de los reportes de voz y de las salas privadas de la Radio de conductores.
+    radio: { reportMinutes: data.radio?.reportMinutes ?? 30, roomDays: data.radio?.roomDays ?? 30 },
     games: Object.fromEntries(Object.entries(data.games ?? {}).filter(([, path]) => !!path).map(([key, path]) => [key, mediaUrl(path)])),
   };
   return new Response(JSON.stringify(body), {

@@ -34,11 +34,16 @@ export async function saveLetsGoConfig(_: FormState, formData: FormData): Promis
   const parsed = configSchema.safeParse({ sections, apps, icons, games, rewards, radio });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
 
-  const { data: current, error: readError } = await supabase.from("letsgo_config").select("version").eq("id", 1).maybeSingle();
+  const { data: current, error: readError } = await supabase.from("letsgo_config").select("version, data").eq("id", 1).maybeSingle();
   if (readError) return { ok: false, message: "No se pudo leer la configuración. ¿Ya se aplicó la migración 0019_letsgo_config.sql?" };
   const version = ((current?.version as number | undefined) ?? 1) + 1;
+  // Se mezcla con lo guardado: se conservan las claves que este formulario no maneja
+  // (por ejemplo radio.roomDays, que se edita en «Salas de radio»).
+  const previous = (current?.data ?? {}) as Record<string, unknown>;
+  const previousRadio = (previous.radio ?? {}) as Record<string, unknown>;
+  const data = { ...previous, ...parsed.data, radio: { ...previousRadio, ...(parsed.data.radio ?? {}) } };
   const { data: { user } } = await supabase.auth.getUser();
-  const { error } = await supabase.from("letsgo_config").upsert({ id: 1, version, data: parsed.data, updated_by: user?.id ?? null }, { onConflict: "id" });
+  const { error } = await supabase.from("letsgo_config").upsert({ id: 1, version, data, updated_by: user?.id ?? null }, { onConflict: "id" });
   if (error) return { ok: false, message: "No se pudo guardar. Inténtalo de nuevo." };
 
   updateTag(LETSGO_CONFIG_TAG);
