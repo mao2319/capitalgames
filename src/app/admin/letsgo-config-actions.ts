@@ -30,8 +30,9 @@ export async function saveLetsGoConfig(_: FormState, formData: FormData): Promis
   };
 
   const radio = { reportMinutes: Number(text("radio-minutes") || NaN) };
+  const support = { whatsapp: text("support-whatsapp") };
 
-  const parsed = configSchema.safeParse({ sections, apps, icons, games, rewards, radio });
+  const parsed = configSchema.safeParse({ sections, apps, icons, games, rewards, radio, support });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
 
   const { data: current, error: readError } = await supabase.from("letsgo_config").select("version, data").eq("id", 1).maybeSingle();

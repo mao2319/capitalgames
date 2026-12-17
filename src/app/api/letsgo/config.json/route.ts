@@ -1,3 +1,4 @@
+import { DEFAULT_SUPPORT_WHATSAPP } from "@/lib/letsgo-config";
 import { getLetsGoConfig } from "@/lib/letsgo-config-server";
 import { mediaUrl } from "@/lib/media";
 
@@ -17,6 +18,8 @@ export async function GET() {
     rewards: data.rewards,
     // Duración de los reportes de voz y de las salas privadas de la Radio de conductores.
     radio: { reportMinutes: data.radio?.reportMinutes ?? 30, roomDays: data.radio?.roomDays ?? 30 },
+    // WhatsApp del botón de ayuda de la app.
+    support: { whatsapp: data.support?.whatsapp ?? DEFAULT_SUPPORT_WHATSAPP },
     games: Object.fromEntries(Object.entries(data.games ?? {}).filter(([, path]) => !!path).map(([key, path]) => [key, mediaUrl(path)])),
   };
   return new Response(JSON.stringify(body), {

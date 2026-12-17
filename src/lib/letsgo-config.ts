@@ -63,9 +63,18 @@ const radioSchema = z.object({
   roomDays: z.number({ error: "Escribe cuántos días dura una sala." }).int().min(1, "Mínimo 1 día.").max(365, "Máximo 365 días.").optional(),
 });
 
+/** Soporte: WhatsApp del botón de ayuda de la app (solo dígitos, con indicativo del país). */
+export const DEFAULT_SUPPORT_WHATSAPP = "573016226348";
+const supportSchema = z.object({
+  whatsapp: z.string().transform((v) => v.replace(/\D/g, "")).pipe(
+    z.string().min(8, "El WhatsApp debe tener entre 8 y 15 dígitos, con el indicativo (ej. 573016226348).").max(15, "El WhatsApp debe tener entre 8 y 15 dígitos."),
+  ),
+});
+
 export const configSchema = z.object({
   rewards: rewardsSchema,
   radio: radioSchema.optional(),
+  support: supportSchema.optional(),
   sections: z.object({ apps: z.boolean(), map: z.boolean(), radio: z.boolean(), karaoke: z.boolean(), utilities: z.boolean().default(true), games: z.boolean() }),
   apps: z.array(z.object({
     host: z.string().trim().toLowerCase().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, "Dominio no válido."),
@@ -84,6 +93,7 @@ export const DEFAULT_CONFIG: LetsGoConfigData = {
   games: {},
   rewards: { enabled: false, spacing: 300, diamondEvery: 5 },
   radio: { reportMinutes: 30, roomDays: 30 },
+  support: { whatsapp: DEFAULT_SUPPORT_WHATSAPP },
 };
 
 /** Mezcla lo guardado con los valores por defecto (apps nuevas aparecen activas). */
@@ -101,5 +111,6 @@ export function withDefaults(raw: unknown): LetsGoConfigData {
     games: data.games ?? {},
     rewards: data.rewards ?? DEFAULT_CONFIG.rewards,
     radio: { reportMinutes: 30, roomDays: 30, ...(data.radio ?? {}) },
+    support: { whatsapp: data.support?.whatsapp || DEFAULT_SUPPORT_WHATSAPP },
   };
 }

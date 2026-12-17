@@ -50,6 +50,15 @@ export function ConfigForm({ config }: { config: LetsGoConfigData }) {
       </fieldset>
 
       <fieldset className={styles.fieldset}>
+        <legend>Soporte</legend>
+        <label>WhatsApp del botón de ayuda
+          <input type="tel" name="support-whatsapp" required inputMode="numeric" placeholder="573016226348"
+            defaultValue={config.support?.whatsapp ?? "573016226348"} />
+        </label>
+        <p className={styles.smallHint}>Con el indicativo del país y sin «+» (ej. 573016226348). El botón verde del inicio de la app abre un chat de WhatsApp con este número.</p>
+      </fieldset>
+
+      <fieldset className={styles.fieldset}>
         <legend>Apps</legend>
         <p className={styles.smallHint}>Desactivada, la app desaparece del inicio y de CarPlay para todos. Si no subes icono, se usa el oficial del App Store.</p>
         <div className={styles.gameGrid}>
