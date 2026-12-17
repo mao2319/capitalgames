@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 // Título genérico: la vista previa del enlace no revela el nombre de la sala.
 export const metadata: Metadata = {
   title: "Invitación a una sala de radio",
-  description: "Únete a una sala privada de la Radio de conductores de Lets Go MyCar.",
+  description: "Únete a una sala privada de la Radio de conductores de Let's Go MyCar.",
 };
 
 /** "lgm-7k4p", "LGM7K4P" o "7K4P" → "LGM-7K4P"; null si no tiene la forma de un código. */
@@ -23,10 +24,19 @@ const button: React.CSSProperties = {
 };
 
 /**
- * Enlace de invitación a una sala privada (lo comparte la app). Abre Lets Go MyCar con el código;
+ * Enlace de invitación a una sala privada (lo comparte la app). Abre Let's Go MyCar con el código;
  * sin la app, muestra el código para escribirlo en Radio de conductores › Salas › Unirme con un código.
  */
-export default async function RoomInvitePage({ params }: PageProps<"/sala/[code]">) {
+export default function RoomInvitePage({ params }: PageProps<"/sala/[code]">) {
+  // El código viene de la URL: se lee dentro de Suspense (la página no se puede prerenderizar entera).
+  return (
+    <Suspense fallback={<main style={card}><p style={{ margin: 0, opacity: 0.7 }}>Cargando la invitación…</p></main>}>
+      <Invite params={params} />
+    </Suspense>
+  );
+}
+
+async function Invite({ params }: { params: Promise<{ code: string }> }) {
   const { code: raw } = await params;
   const code = normalize(raw);
 
@@ -45,9 +55,9 @@ export default async function RoomInvitePage({ params }: PageProps<"/sala/[code]
           >
             {code}
           </p>
-          <a href={`letsgomycar://sala/${code}`} style={button}>Abrir en Lets Go MyCar</a>
+          <a href={`letsgomycar://sala/${code}`} style={button}>Abrir en Let’s Go MyCar</a>
           <p style={{ margin: 0, fontSize: "0.9rem", opacity: 0.7 }}>
-            ¿No se abrió? Instala Lets Go MyCar desde el App Store y escribe el código en
+            ¿No se abrió? Instala Let’s Go MyCar desde el App Store y escribe el código en
             <b> Radio de conductores › Salas › Unirme con un código</b>.
           </p>
           <p style={{ margin: 0, fontSize: "0.8rem", opacity: 0.55 }}>

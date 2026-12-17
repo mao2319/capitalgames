@@ -3,7 +3,7 @@ import "../globals.css";
 import { inter } from "@/lib/fonts";
 
 export const metadata: Metadata = {
-  title: { default: "Invitación a una sala", template: "%s | Lets Go MyCar" },
+  title: { default: "Invitación a una sala", template: "%s | Let's Go MyCar" },
   // Enlaces de invitación: nunca en buscadores.
   robots: { index: false, follow: false, nocache: true },
   referrer: "no-referrer",
