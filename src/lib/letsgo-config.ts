@@ -65,10 +65,13 @@ const radioSchema = z.object({
 
 /** Soporte: WhatsApp del botón de ayuda de la app (solo dígitos, con indicativo del país). */
 export const DEFAULT_SUPPORT_WHATSAPP = "573016226348";
+export const DEFAULT_SUPPORT_EMAIL = "mauricio.campos.oviedo@gmail.com";
 const supportSchema = z.object({
   whatsapp: z.string().transform((v) => v.replace(/\D/g, "")).pipe(
     z.string().min(8, "El WhatsApp debe tener entre 8 y 15 dígitos, con el indicativo (ej. 573016226348).").max(15, "El WhatsApp debe tener entre 8 y 15 dígitos."),
   ),
+  /** Correo de «Soporte y sugerencias» en Configuración de la app. */
+  email: z.string().trim().toLowerCase().email("Escribe un correo de soporte válido.").max(120).optional(),
 });
 
 export const configSchema = z.object({
@@ -93,7 +96,7 @@ export const DEFAULT_CONFIG: LetsGoConfigData = {
   games: {},
   rewards: { enabled: false, spacing: 300, diamondEvery: 5 },
   radio: { reportMinutes: 30, roomDays: 30 },
-  support: { whatsapp: DEFAULT_SUPPORT_WHATSAPP },
+  support: { whatsapp: DEFAULT_SUPPORT_WHATSAPP, email: DEFAULT_SUPPORT_EMAIL },
 };
 
 /** Mezcla lo guardado con los valores por defecto (apps nuevas aparecen activas). */
@@ -111,6 +114,6 @@ export function withDefaults(raw: unknown): LetsGoConfigData {
     games: data.games ?? {},
     rewards: data.rewards ?? DEFAULT_CONFIG.rewards,
     radio: { reportMinutes: 30, roomDays: 30, ...(data.radio ?? {}) },
-    support: { whatsapp: data.support?.whatsapp || DEFAULT_SUPPORT_WHATSAPP },
+    support: { whatsapp: data.support?.whatsapp || DEFAULT_SUPPORT_WHATSAPP, email: data.support?.email || DEFAULT_SUPPORT_EMAIL },
   };
 }

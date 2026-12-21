@@ -56,6 +56,11 @@ export function ConfigForm({ config }: { config: LetsGoConfigData }) {
             defaultValue={config.support?.whatsapp ?? "573016226348"} />
         </label>
         <p className={styles.smallHint}>Con el indicativo del país y sin «+» (ej. 573016226348). El botón verde del inicio de la app abre un chat de WhatsApp con este número.</p>
+        <label>Correo de soporte y sugerencias
+          <input type="email" name="support-email" required placeholder="mauricio.campos.oviedo@gmail.com"
+            defaultValue={config.support?.email ?? "mauricio.campos.oviedo@gmail.com"} />
+        </label>
+        <p className={styles.smallHint}>Lo abre «Soporte y sugerencias» en Configuración de la app.</p>
       </fieldset>
 
       <fieldset className={styles.fieldset}>
